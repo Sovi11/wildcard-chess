@@ -3570,8 +3570,26 @@ let wrongCell = null, wrongTimer = null, pzAdvance = null;
 // move is drawn. The first-visit puzzle runs one step ahead and also glows if
 // nothing is touched for a few seconds: nobody should fail the introduction.
 let pzMisses = 0, starterIdle = null;
+let pzAutoTimer = null, pzAuto = false;
+// Play the expected move on the board, then grade it like any other: the usual
+// reply, sound and "solved" follow. It was missed first, so it is never a clean solve.
+function pzPlayAnswer() {
+  pzAutoTimer = null; pzReplyPending = false;
+  const a = puzzleMode ? WCPUZZLE.expected() : null, st = WCPUZZLE.state();
+  if (!a || !st || st.finished) return;
+  selected = null; legal = []; setMode('normal');
+  const ok = a.kind === 'm' ? game.makeMove(a.from.c, a.from.r, a.to.c, a.to.r)
+    : a.kind === 'mc' ? game.wildcardMoveCell(a.from.c, a.from.r, a.to.c, a.to.r) : false;
+  if (!ok) { render(); return; }
+  const shown = WCPUZZLE.actionText(a), wasStarter = starterOn;
+  pzAuto = true;
+  try { puzzleSubmit(a); } finally { pzAuto = false; }
+  const after = WCPUZZLE.state();
+  if (after && after.finished) pzSay(wasStarter ? 'Checkmate. That was a board move: a square moved, not a piece.' : 'The move was ' + shown + '.', 'done');
+}
 function pzNudgeReset() {
   pzMisses = 0;
+  if (pzAutoTimer) { clearTimeout(pzAutoTimer); pzAutoTimer = null; pzReplyPending = false; }
   clearTimeout(starterIdle); starterIdle = null;
   if (pzEl.hint) { pzEl.hint.classList.remove('nudge'); pzEl.hint.textContent = 'Hint'; }
 }
@@ -4536,8 +4554,19 @@ function puzzleSubmit(gm) {
   if (!res.ok && res.state === 'wrong') {
     WCSOUND.play('wrong');
     pzMisses++;
-    const tip = pzNudge();
-    pzSay(starterOn ? 'Not that one. ' + tip : res.message + (tip ? ' ' + tip : ''), 'bad');
+    // Past the arrow there is nothing left to hint: people were still missing a
+    // dozen times with the answer drawn on the board. So the board plays it.
+    const auto = pzMisses >= (starterOn ? 3 : 4);
+    let tip = '';
+    if (auto) {
+      WCSTATS.track('puzzle_nudge', { lvl: 4, starter: !!starterOn });
+      hintMove = gameToHint(WCPUZZLE.expected());
+      pzReplyPending = true;                      // no input while the answer is on its way
+      clearTimeout(pzAutoTimer);
+      pzAutoTimer = setTimeout(pzPlayAnswer, 1100);
+    } else tip = pzNudge();
+    pzSay(auto ? 'Not that one. Watch: this is the move.'
+      : starterOn ? 'Not that one. ' + tip : res.message + (tip ? ' ' + tip : ''), 'bad');
     afterRated(res.rated);
     pzLog(before && before.id, false, false);
     // Say it ON the board. A line of text in the side panel is easy to miss
@@ -4580,9 +4609,9 @@ function puzzleSubmit(gm) {
       if (puzzleMode) loadPuzzle(function () { return WCPUZZLE.nextUnsolved(); });
     }, 1600);
     pzSay(before && before.failed ? 'Solved.' : 'Solved, first try.', 'done');
-    if (starterOn) { pzSay('Checkmate. You moved the board, not a piece.', 'done'); WCSTATS.track('intro', { a: 'solved' }); }
+    if (starterOn) { pzSay('Checkmate. You moved the board, not a piece.', 'done'); WCSTATS.track('intro', { a: pzAuto ? 'auto' : 'solved' }); }
     if (shortOn) WCSTATS.track('short_solved', { n: (WCPUZZLE.current() || {}).n, clean: !(before && before.failed) });
-    WCSTATS.track('puzzle_solved', { id: before && before.id, mateIn: before && before.mateIn, clean: !(before && before.failed) });
+    WCSTATS.track('puzzle_solved', { id: before && before.id, mateIn: before && before.mateIn, clean: !(before && before.failed), auto: pzAuto || undefined });
     afterRated(res.rated);
     syncProfileUp();                            // a solve follows the account, like a rating change
   }
