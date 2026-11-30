@@ -82,6 +82,22 @@
     } catch (e) { return 'unknown'; }
   }
 
+  // A paid or tagged arrival: ?src=name (or utm_source), and Google Ads marks its
+  // own clicks with gclid. Only a short name is kept, never the click id. The
+  // first one a device arrives with is remembered, so a return visit can still
+  // be counted against the campaign that brought the player.
+  function campaign() {
+    try {
+      const q = new URLSearchParams(location.search);
+      let s = (q.get('src') || q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
+      if (!s && (q.has('gclid') || q.has('gbraid') || q.has('wbraid'))) s = 'gads';
+      let first = '';
+      try { first = localStorage.getItem('hollowchess.src') || ''; if (s && !first) { first = s; localStorage.setItem('hollowchess.src', s); } } catch (e) {}
+      return { src: s, src0: first };
+    } catch (e) { return { src: '', src0: '' }; }
+  }
+  const camp = campaign();
+
   window.WCSTATS = {
     track: track,
     enabled: function () { return ON && !DEV; },
@@ -91,6 +107,8 @@
 
   track('visit', {
     ref: refDomain(),
+    src: camp.src || undefined,       // this visit came from a tagged link or an ad
+    src0: camp.src0 || undefined,     // the campaign this device first arrived through
     w: window.innerWidth,
     mobile: window.innerWidth < 760,
     platform: window.HC ? HC.platform : 'web',
