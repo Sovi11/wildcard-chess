@@ -218,6 +218,10 @@ function render() {
 // made it (you, the bot, the opponent online, a puzzle reply).
 let animatedAction = null;
 let skipNextAnim = false;          // a drag already carried the piece there
+// Puzzle sign-in gate state. Declared up here because canActNow() reads it and
+// can run during the first render, long before the puzzle section is evaluated.
+let pzGated = false;          // a guest past their free puzzle: the board is locked until they sign in
+let pzRun = false;            // the puzzle on the board came from the run (not the daily, the intro or a link)
 const reduceMotion = (function () {
   try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
 })();
@@ -275,6 +279,7 @@ function squareFromPoint(clientX, clientY) {
 function canActNow() {
   if (gameOver() || aiThinking) return false;
   if (puzzleMode && pzReplyPending) return false;   // the scripted reply is on its way
+  if (puzzleMode && pzGated) return false;          // past the free puzzle: sign in first
   if (botEnabled() && game.turn === botSide()) return false;
   if (linkMode() && linkPending) return false;      // their turn — waiting on their link
   if (onlineActive && game.turn !== myColor) return false;   // their move, over the wire
@@ -332,6 +337,7 @@ function tryPremove() {
 
 // One tap on the board, wherever it came from (a click, or a finger that never moved).
 function boardTap(clientX, clientY) {
+  if (puzzleMode && pzGated) { askSignIn('puzzles'); return; }
   if (promoOpen()) { closePromo(); return; }
   if (browsePly !== null) { browseTo(null); return; }   // looking at history: first click returns
   const sq = squareFromPoint(clientX, clientY);
@@ -1962,6 +1968,11 @@ const GATE_COPY = {
   analyze: ['Game review is free with an account', 'Sign in to see where each game turned, move by move, and to keep your games and rating on any device.'],
   history: ['Keep your games', 'Right now these games live on this device only. Sign in and they are saved to your account, each with a move-by-move review.'],
   board:   ['Put your name on the board', 'Guests are not listed. Sign in and your name and rating appear on the leaderboard and in the arena standings.'],
+  puzzles: function () {
+    const lead = pzBoardData && pzBoardData.top && pzBoardData.top[0];
+    return ['Keep solving puzzles', 'Your first puzzle was free. Sign in (free, ten seconds) to keep going: puzzles that get harder as you get better, ' +
+      'and a puzzle rating on the global leaderboard' + (lead ? ' (' + lead.name + ' leads at ' + lead.rating + ')' : '') + '.'];
+  },
   streak:  ['Keep your streak everywhere', 'Sign in and your daily streak and puzzle rating follow you to any phone or computer.'],
   pzrating: function () {
     const pr = WCPUZZLE.progress(), n = Object.keys(pr.solved || {}).length;
@@ -2291,6 +2302,8 @@ bindClick('howBtn', function () { WCTUT.open(updateAmbient); updateAmbient(); })
 
 WCCLOUD.onChange(function (u) {
   if (u && welcomeEl && welcomeEl.classList.contains('show')) enterSite();
+  // signed in from the puzzle gate: the locked puzzle is yours to solve, right where it is
+  if (u && puzzleMode) { pzGated = false; paintPuzzle(); render(); fetchPzBoard(); }
 });
 
 // The welcome screen must be there the instant the page paints — cloud init is
@@ -2558,7 +2571,10 @@ function leavePuzzleMode() {
   pzReplyPending = false;
   WCPUZZLE.exit();
   dailyStop();
-  document.body.classList.remove('puzzle-mode', 'puzzle-solved');
+  document.body.classList.remove('puzzle-mode', 'puzzle-solved', 'pz-gated');
+  pzGated = false; pzRun = false;
+  const lock = document.getElementById('pzLock');
+  if (lock) lock.hidden = true;
   hintMove = null;
 }
 
@@ -3628,13 +3644,260 @@ const TAG_LABEL = {
   'slide-in': 'a carried square opens the line',
 };
 
+// ---- puzzle rating, front and centre ------------------------------------------
+// The rating is the reason to come back, so it is the biggest thing in the
+// panel: the number, a level named after a piece, how far to the next level,
+// and the climb (how far above you the run is aiming). Levels are 150 apart:
+// close enough that a good session crosses one, far enough that it means something.
+const PZ_TIERS = [
+  { name: 'Pawn', at: 0 }, { name: 'Knight', at: 900 }, { name: 'Bishop', at: 1050 },
+  { name: 'Rook', at: 1200 }, { name: 'Queen', at: 1350 }, { name: 'King', at: 1500 },
+];
+function pzTierOf(r) { let t = 0; for (let i = 0; i < PZ_TIERS.length; i++) if (r >= PZ_TIERS[i].at) t = i; return t; }
+function pzDiff(puzzleRating, rating) {
+  const d = puzzleRating - rating;
+  return d < -150 ? ['Warm-up', 'easy'] : d < -50 ? ['Easy', 'easy'] : d <= 50 ? ['Even', 'even']
+    : d <= 150 ? ['Hard', 'hard'] : ['Stretch', 'stretch'];
+}
+let pzShown = null, pzAnimTo = null, pzAnimRaf = 0;   // the number on screen, and where it is counting to
+let pzAtLoad = null;                                  // rating + peak when this puzzle was put up
+let pzNewBest = false, pzDeltaKey = '';
+let pzBoardData = null, pzBoardOpen = false, pzRankUp = null;
+const PZFREE = 'hollowchess.pzfree.v1';
+
+function pzAnimate(from, to) {
+  const el = document.getElementById('pzRating');
+  if (!el) return;
+  if (pzAnimTo === to) return;                       // already counting there
+  cancelAnimationFrame(pzAnimRaf);
+  pzAnimTo = to;
+  el.classList.remove('up', 'down'); void el.offsetWidth;
+  el.classList.add(to >= from ? 'up' : 'down');
+  if (reduceMotion) { el.textContent = to; pzShown = to; pzAnimTo = null; return; }
+  const t0 = performance.now(), dur = 750;
+  (function tick(now) {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    const v = Math.round(from + (to - from) * e);
+    el.textContent = v;
+    if (k < 1) pzAnimRaf = requestAnimationFrame(tick);
+    else { pzShown = to; pzAnimTo = null; }
+  })(t0);
+}
+
+function paintHero(st) {
+  const $ = function (id) { return document.getElementById(id); };
+  if (!$('pzHero')) return;
+  const r = st.rating, peak = Math.max(st.peak || r, r);
+  if (pzShown == null) pzShown = r;
+  if (pzShown !== r) pzAnimate(pzShown, r);
+  else if (pzAnimTo == null) $('pzRating').textContent = r;
+  const t = pzTierOf(r), tier = PZ_TIERS[t], nxt = PZ_TIERS[t + 1];
+  const tierEl = $('pzTier');
+  tierEl.textContent = tier.name;
+  tierEl.className = 'pzh-tier-name t' + t;
+  $('pzTierNext').textContent = nxt ? (nxt.at - r) + ' to ' + nxt.name : 'the top level';
+  const lo = tier.at || 600, hi = nxt ? nxt.at : lo + 150;
+  $('pzTierBar').style.width = Math.max(3, Math.min(100, ((r - lo) / (hi - lo)) * 100)) + '%';
+  // the change from this attempt; a replay says plainly that it does not count
+  const dEl = $('pzDelta'), d = st.settle ? st.settle.delta : null;
+  const key = st.id + ':' + (d == null ? (st.alreadyRated ? 'r' : '') : d);
+  if (d != null) {
+    dEl.textContent = (d >= 0 ? '+' : '−') + Math.abs(d);
+    dEl.className = 'pzh-delta ' + (d >= 0 ? 'up' : 'down');
+  } else if (st.alreadyRated && !dailyOn) {
+    dEl.textContent = 'replay · not rated'; dEl.className = 'pzh-delta note';
+  } else { dEl.textContent = ''; dEl.className = 'pzh-delta'; }
+  if (key !== pzDeltaKey) { pzDeltaKey = key; if (d != null) { dEl.classList.remove('pop'); void dEl.offsetWidth; dEl.classList.add('pop'); } }
+  const pk = $('pzPeak');
+  pk.textContent = pzNewBest ? 'new best' : (peak > r ? 'best ' + peak : '');
+  pk.className = 'pzh-peak' + (pzNewBest ? ' best' : '');
+  // the climb: six steps of 50 above your rating; below zero the run is easing off
+  const c = st.climb || 0, steps = Math.max(0, Math.round(c / 50));
+  let pips = '';
+  for (let i = 1; i <= 6; i++) pips += '<i class="' + (i <= steps ? 'on' : '') + '"></i>';
+  const why = c > 0 ? 'next puzzle aims ' + c + ' above you'
+    : c < 0 ? 'easing off after a miss' : 'solve first try to climb';
+  $('pzClimb').innerHTML = '<span class="pzc-l">Climb</span><span class="pzc-pips' + (c < 0 ? ' low' : '') + '">' + pips + '</span><span class="pzc-t">' + why + '</span>';
+  // rank: yours when you are on the board, the reason to get on it when not
+  const rk = $('pzRank'), bd = pzBoardData;
+  let rankTxt = '';
+  if (bd && bd.me) rankTxt = '#' + bd.me.rank + ' of ' + bd.total;
+  else if (bd && !isGuest()) rankTxt = 'not ranked yet';
+  else if (bd) rankTxt = 'not on the board';
+  const up = pzRankUp && Date.now() - pzRankUp.at < 8000
+    ? ' <b class="pzh-rankup">▲ ' + (pzRankUp.from - pzRankUp.to) + '</b>' : '';
+  rk.innerHTML = esc(rankTxt) + up;
+  rk.hidden = !rankTxt;
+  // the phone strip above the board: the same numbers in one line
+  const strip = $('pzStrip');
+  if (strip) strip.innerHTML = '<b>' + r + '</b><span class="pzs-tier t' + t + '">' + tier.name + '</span>' +
+    (d != null ? '<span class="pzs-d ' + (d >= 0 ? 'up' : 'down') + '">' + (d >= 0 ? '+' : '−') + Math.abs(d) + '</span>' : '') +
+    (bd && bd.me ? '<span class="pzs-rank">#' + bd.me.rank + '</span>' : '') +
+    '<span class="pzs-climb">' + pips + '</span>';
+}
+
+// A clean solve should feel like one. Squares fly off the board (it is a game
+// about squares), harder for a new level; a new level also gets its own card.
+function pzBurst(big) {
+  if (reduceMotion) return;
+  const wrap = document.querySelector('.board-wrap'), board = document.getElementById('board');
+  if (!wrap || !board) return;
+  const wr = wrap.getBoundingClientRect(), br = board.getBoundingClientRect();
+  const b = document.createElement('div');
+  b.className = 'pz-burst';
+  b.style.left = (br.left - wr.left + br.width / 2) + 'px';
+  b.style.top = (br.top - wr.top + br.height / 2) + 'px';
+  const n = big ? 30 : 16, reach = br.width * (big ? 0.55 : 0.36);
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i');
+    const a = (i / n) * Math.PI * 2 + Math.random() * 0.5, dist = reach * (0.55 + Math.random() * 0.45);
+    s.style.setProperty('--x', Math.round(Math.cos(a) * dist) + 'px');
+    s.style.setProperty('--y', Math.round(Math.sin(a) * dist) + 'px');
+    s.style.setProperty('--r', Math.round(Math.random() * 540 - 270) + 'deg');
+    s.style.setProperty('--s', (big ? 10 : 7) + Math.round(Math.random() * 8) + 'px');
+    s.style.animationDelay = Math.round(Math.random() * 90) + 'ms';
+    if (i % 3 === 0) s.className = 'alt';
+    b.appendChild(s);
+  }
+  wrap.appendChild(b);
+  setTimeout(function () { b.remove(); }, 1500);
+}
+function pzLevelUp(tier, rating) {
+  const wrap = document.querySelector('.board-wrap');
+  if (!wrap) return;
+  const c = document.createElement('div');
+  c.className = 'pz-levelup';
+  c.innerHTML = '<span class="plu-k">New level</span><span class="plu-n">' + esc(tier.name) + '</span>' +
+    '<span class="plu-r">Puzzle rating ' + rating + '</span>';
+  wrap.appendChild(c);
+  setTimeout(function () { c.classList.add('out'); }, 2300);
+  setTimeout(function () { c.remove(); }, 2800);
+}
+// After a clean solve: the burst, and a level-up or a new best if there is one.
+// Returns how much longer the board should stay up before the next puzzle.
+function pzReward(rated) {
+  const st = WCPUZZLE.state();
+  if (!st) return 0;
+  let big = false, hold = 0;
+  if (rated && rated.delta > 0 && pzAtLoad) {
+    if (pzTierOf(st.rating) > pzTierOf(pzAtLoad.rating)) {
+      big = true; hold = 1300;
+      pzLevelUp(PZ_TIERS[pzTierOf(st.rating)], st.rating);
+    }
+    if (st.rating > pzAtLoad.peak) pzNewBest = true;
+  }
+  pzBurst(big);
+  return hold;
+}
+
+// ---- the global puzzle leaderboard ----------------------------------------------
+function fetchPzBoard() {
+  if (!(WCCLOUD.enabled && WCCLOUD.enabled()) || !WCCLOUD.puzzleBoard) return;
+  WCCLOUD.puzzleBoard(pzBoardOpen ? 50 : 5).then(function (d) {
+    if (!d) return;
+    const prev = pzBoardData && pzBoardData.me ? pzBoardData.me.rank : null;
+    if (prev && d.me && d.me.rank < prev) pzRankUp = { from: prev, to: d.me.rank, at: Date.now() };
+    pzBoardData = d;
+    if (puzzleMode) paintPuzzle();
+  });
+}
+function paintPzBoard(st) {
+  const el = document.getElementById('pzBoard');
+  if (!el) return;
+  const d = pzBoardData;
+  if (!d || !d.top) { el.innerHTML = ''; return; }
+  const row = function (rk, name, solved, rating, cls, extra) {
+    return '<li class="pzb-row' + (cls ? ' ' + cls : '') + '"><span class="pzb-rk">' + rk + '</span>' +
+      '<span class="pzb-name">' + name + (extra || '') + '</span><span class="pzb-n">' + solved + '</span>' +
+      '<span class="pzb-r">' + rating + '</span></li>';
+  };
+  let rows = d.top.map(function (x) {
+    return row(x.rank, esc(x.name), x.solved, x.rating, x.me ? 'me' : '', x.me ? ' <i>you</i>' : '');
+  }).join('');
+  const meListed = d.top.some(function (x) { return x.me; });
+  let cta = '';
+  if (d.me && !meListed) {
+    rows += '<li class="pzb-gap">⋯</li>' + row(d.me.rank, 'You', d.me.solved, d.me.rating, 'me');
+  } else if (!d.me && !isGuest()) {
+    const left = Math.max(1, (d.need || 3) - (d.me_rated || 0));
+    rows += row('–', 'You', '', st.rating, 'me ghost', ' <i>solve ' + left + ' more to be ranked</i>');
+  } else if (isGuest()) {
+    const above = d.top.filter(function (x) { return x.rating > st.rating; }).length;
+    const would = (above < d.top.length || d.total <= d.top.length) ? above + 1 : null;
+    rows += row('?', 'You', '', st.rating, 'me ghost', ' <i>guest</i>');
+    cta = '<button type="button" class="pzb-cta" data-gate="puzzles">' +
+      (would ? 'Sign in and you’d be #' + would : 'Sign in to get on the board') + '</button>';
+  }
+  el.innerHTML = '<div class="pzb-head"><span class="pzb-label">Global leaderboard</span>' +
+    (d.total > 5 ? '<button type="button" class="pzb-more" id="pzBoardMore">' + (pzBoardOpen ? 'Top 5' : 'Top 50') + '</button>' : '') + '</div>' +
+    '<ol class="pzb-list"><li class="pzb-row pzb-cols"><span class="pzb-rk">#</span><span class="pzb-name">Player</span>' +
+    '<span class="pzb-n">Solved</span><span class="pzb-r">Rating</span></li>' + rows + '</ol>' + cta;
+}
+document.addEventListener('click', function (e) {
+  if (e.target.closest('#pzBoardMore')) { pzBoardOpen = !pzBoardOpen; fetchPzBoard(); }
+  else if (e.target.closest('#pzRank') || e.target.closest('#pzStrip')) {
+    const t = document.getElementById(e.target.closest('#pzStrip') ? 'pzHero' : 'pzBoard');
+    if (t) t.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+  }
+});
+
+// ---- one free puzzle, then an account ---------------------------------------------
+// A guest gets the first-visit puzzle, the daily, links from friends and shorts,
+// and ONE puzzle from the run. The next one goes up on the board, locked: you can
+// see what you would be solving, and its rating, but moving needs an account.
+function pzFreeId() { try { return localStorage.getItem(PZFREE) || ''; } catch (e) { return ''; } }
+function pzGuestBlocked(p) {
+  if (!p || !isGuest()) return false;
+  const free = pzFreeId();
+  if (free) return free !== p.id;
+  return Object.keys(WCPUZZLE.progress().rated || {}).length >= 2;   // played here before the gate existed
+}
+// Every puzzle that comes from the run goes through here (the lobby, Next, the
+// automatic advance, "More puzzles", the session list).
+function loadNextPuzzle(pick) {
+  loadPuzzle(pick || function () { return WCPUZZLE.nextClimb(); });
+  pzRun = true;
+  pzGated = pzGuestBlocked(WCPUZZLE.current());
+  if (pzGated) {
+    // counted only if the lock is still up a moment later: the daily, a link and
+    // the starter all open the run first and then swap in their own puzzle
+    const held = WCPUZZLE.current();
+    setTimeout(function () {
+      if (pzGated && puzzleMode && WCPUZZLE.current() === held) WCSTATS.track('signup_prompt', { where: 'puzzle_gate', rating: WCPUZZLE.rating() });
+    }, 1200);
+  }
+  render(); paintPuzzle();
+}
+function paintGate(st) {
+  document.body.classList.toggle('pz-gated', !!pzGated);
+  const lock = document.getElementById('pzLock'), card = document.getElementById('pzGate');
+  if (lock) {
+    lock.hidden = !pzGated;
+    if (pzGated) {
+      const df = pzDiff(st.puzzleRating, st.rating);
+      lock.innerHTML = '<div class="pzl-card"><span class="pzl-k">Next puzzle · rated ' + st.puzzleRating +
+        ' · <span class="pz-diff ' + df[1] + '">' + df[0] + '</span></span>' +
+        '<b class="pzl-h">Sign in to solve it</b>' +
+        '<span class="pzl-s">Your first puzzle was free. With an account the puzzles climb with you and your rating goes on the global leaderboard.</span>' +
+        '<button type="button" class="act-btn primary pzl-btn" data-gate="puzzles">Sign in · free</button></div>';
+    }
+  }
+  if (card) {
+    card.hidden = !pzGated;
+    if (pzGated) card.innerHTML = '<b>That was your free puzzle.</b> Sign in to keep going. It takes ten seconds and costs nothing.' +
+      '<button type="button" class="act-btn primary" data-gate="puzzles">Sign in to keep solving</button>';
+  }
+}
+
 function paintPuzzle() {
   const st = WCPUZZLE.state();
   if (!st) return;
   const p = WCPUZZLE.current();
-  pzEl.count.textContent = dailyOn ? 'Daily #' + dailyDay + ' · rated ' + st.puzzleRating
+  const df = pzDiff(st.puzzleRating, st.rating);
+  pzEl.count.innerHTML = esc(dailyOn ? 'Daily #' + dailyDay + ' · rated ' + st.puzzleRating
     : p.unrated && p.n ? 'Puzzle #' + p.n + ' · from the video'
-    : 'Puzzle ' + (st.index + 1) + ' of ' + st.total + ' · rated ' + st.puzzleRating;
+    : 'Puzzle #' + (st.index + 1) + ' · rated ' + st.puzzleRating) +
+    (p.unrated || starterOn ? '' : ' <span class="pz-diff ' + df[1] + '">' + df[0] + '</span>');
   const side = p.turn === 'white' ? 'White' : 'Black';
   pzEl.goal.textContent = side + ' to play. Mate in ' + st.mateIn + '.';
   // Themes are shown AFTER the solve. Before it, "the key move is a board
@@ -3649,23 +3912,22 @@ function paintPuzzle() {
   const solved = Object.keys(pr.solved || {}).length;
   // your rating, with this attempt's result if it produced one; a puzzle you
   // already rated says so instead of pretending a replay counts
-  const d = st.settle ? st.settle.delta : null;
-  const deltaTxt = d == null ? '' : ' <b class="' + (d >= 0 ? 'pz-up' : 'pz-down') + '">' + (d >= 0 ? '+' : '') + d + '</b>';
-  const ratingTxt = 'Your rating <b>' + st.rating + '</b>' + deltaTxt +
-    (st.alreadyRated && !st.settle ? ' <span class="pz-note">(already rated)</span>' : '');
-  pzEl.progress.innerHTML = ratingTxt + '<br>' +
+  pzEl.progress.innerHTML =
     '<b>' + solved + '</b> of <b>' + st.total + '</b> solved' +
     (pr.streak ? ' · streak <b>' + pr.streak + '</b>' : '') +
     (pr.best ? ' · best <b>' + pr.best + '</b>' : '');
   // A guest's rating lives in this browser only. Once it means something (three
   // rated puzzles) say so, with the number: that is the reason to sign in.
   const ratedN = Object.keys(pr.rated || {}).length;
-  if (isGuest() && ratedN >= 3 && !starterOn) {
+  if (isGuest() && ratedN >= 3 && !starterOn && !pzGated) {
     pzEl.progress.innerHTML += '<button type="button" class="pzd-gate" data-gate="pzrating">Sign in to keep your ' + st.rating + ' puzzle rating</button>';
     if (!pzGateSeen) { pzGateSeen = true; WCSTATS.track('signup_prompt', { where: 'puzzle', rating: st.rating, n: ratedN }); }
   }
   document.body.classList.toggle('puzzle-solved', !!st.finished);
   pzEl.hint.disabled = !!st.finished;
+  paintHero(st);
+  paintGate(st);
+  paintPzBoard(st);
   paintPhase();
   paintSession();
   paintDaily();
@@ -3721,8 +3983,11 @@ function loadPuzzle(starter) {
   wrongCell = null;
   pzHintLevel = 0;
   hintMove = null;
+  pzRun = false; pzGated = false; pzNewBest = false; pzRankUp = null;
   const p = starter();
   if (!p) { pzSay('No puzzles available.', 'bad'); return; }
+  const st0 = WCPUZZLE.state();
+  pzAtLoad = st0 ? { rating: st0.rating, peak: Math.max(st0.peak || 0, st0.rating) } : null;
   orientFor(p.turn);                      // you always play from your own side
   pzSay(p.mateIn === 1 ? 'Find the mate.' : 'Find the forced mate. There is exactly one.');
   sync(); render(); paintPuzzle();
@@ -3744,7 +4009,8 @@ async function startPuzzles() {
   closeLobby();
   ui.banner.classList.remove('show');
   WCSTATS.track('puzzle_start', { total: WCPUZZLE.count() });
-  loadPuzzle(function () { return WCPUZZLE.nextUnsolved(); });
+  loadNextPuzzle();
+  fetchPzBoard();
   // live ratings arrive after first paint; seeds cover the gap
   if (WCCLOUD.enabled()) WCCLOUD.puzzleRatings().then(function (m) { WCPUZZLE.setPuzzleRatings(m); if (puzzleMode) paintPuzzle(); });
 }
@@ -4048,7 +4314,7 @@ if (pzDailyEl) pzDailyEl.addEventListener('click', function (e) {
   else if (e.target.closest('#pzdSrOff')) streakRemindOff();
   else if (e.target.closest('#pzdSr')) streakRemindOn();
   else if (e.target.closest('#pzdShare')) shareDaily();
-  else if (e.target.closest('#pzdMore')) loadPuzzle(function () { return WCPUZZLE.nextUnsolved(); });
+  else if (e.target.closest('#pzdMore')) loadNextPuzzle();
 });
 async function openDaily() {
   closeWelcome();
@@ -4542,6 +4808,7 @@ function afterRated(r) {
     if (srv.rated && r.delta !== srv.delta) r.delta = srv.delta;   // show the server's number
     paintPuzzle();
     syncProfileUp();
+    fetchPzBoard();
   });
 }
 
@@ -4549,6 +4816,7 @@ function afterRated(r) {
 // before it, so you can try again from the same picture rather than restarting.
 function puzzleSubmit(gm) {
   const before = WCPUZZLE.state();
+  if (pzRun && isGuest() && !pzFreeId() && before) { try { localStorage.setItem(PZFREE, before.id); } catch (e) {} }
   const res = WCPUZZLE.submit(gm);
   selected = null; legal = []; hintMove = null; setMode('normal');
   if (!res.ok && res.state === 'wrong') {
@@ -4604,10 +4872,11 @@ function puzzleSubmit(gm) {
     pzLog(before && before.id, true, !(before && before.failed));
     // straight on to the next one — a run should not stall waiting on a button
     clearTimeout(pzAdvance);
+    const hold = (!starterOn && !shortOn) ? pzReward(res.rated) : 0;
     if (dailyOn) dailySolved(!(before && (before.failed || before.hinted)));   // the daily stays up: its result is the point
     else if (!starterOn && !shortOn) pzAdvance = setTimeout(function () {
-      if (puzzleMode) loadPuzzle(function () { return WCPUZZLE.nextUnsolved(); });
-    }, 1600);
+      if (puzzleMode) loadNextPuzzle();
+    }, 1700 + hold);
     pzSay(before && before.failed ? 'Solved.' : 'Solved, first try.', 'done');
     if (starterOn) { pzSay('Checkmate. You moved the board, not a piece.', 'done'); WCSTATS.track('intro', { a: pzAuto ? 'auto' : 'solved' }); }
     if (shortOn) WCSTATS.track('short_solved', { n: (WCPUZZLE.current() || {}).n, clean: !(before && before.failed) });
@@ -4622,11 +4891,12 @@ function puzzleSubmit(gm) {
 if (pzEl.session) pzEl.session.addEventListener('click', function (e) {
   const btn = e.target.closest('[data-pz]');
   if (!btn) return;
-  loadPuzzle(function () { return WCPUZZLE.startById(btn.dataset.pz); });
+  loadNextPuzzle(function () { return WCPUZZLE.startById(btn.dataset.pz); });
 });
 
 if (pzEl.next) pzEl.next.addEventListener('click', function () {
-  loadPuzzle(function () { return WCPUZZLE.next(); });
+  clearTimeout(pzAdvance);
+  loadNextPuzzle();
 });
 if (pzEl.retry) pzEl.retry.addEventListener('click', function () {
   if (pzReplyTimer) { clearTimeout(pzReplyTimer); pzReplyTimer = null; }

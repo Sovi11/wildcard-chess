@@ -48,12 +48,14 @@
   function attach(h) { host = h; }
 
   // ---- progress (local only; puzzles are practice, not rating) ------------
-  const FRESH = () => ({ solved: {}, streak: 0, best: 0, rating: 1000, rated: {}, hist: [] });
+  const FRESH = () => ({ solved: {}, streak: 0, best: 0, rating: 1000, rated: {}, hist: [], climb: 0, peak: 1000 });
   function readProgress() {
     try {
       const p = JSON.parse(localStorage.getItem(KEY)) || FRESH();
       if (!p.rated) p.rated = {};
       if (!(p.rating > 0)) p.rating = 1000;
+      if (typeof p.climb !== 'number') p.climb = 0;
+      if (!(p.peak > 0)) p.peak = p.rating;
       return p;
     } catch (e) { return FRESH(); }
   }
@@ -198,6 +200,28 @@
     const i = all.findIndex((p) => !p.skip && !done[p.id]);
     return i >= 0 ? start(i) : next();
   }
+  // ---- progressive overload ----------------------------------------------
+  // The run aims each puzzle at your rating plus a climb offset. A clean solve
+  // raises the offset (the next one is a step harder than you), a miss lowers it
+  // (ease off, then build again). It is the same idea as adding weight while the
+  // reps are clean: the puzzles keep pace with you instead of a fixed order.
+  const CLIMB_STEP = 50, CLIMB_MAX = 300, CLIMB_MIN = -150, CLIMB_DROP = 100;
+  function climbTarget() { const pr = readProgress(); return Math.round((pr.rating || 1000) + (pr.climb || 0)); }
+  function nextClimb() {
+    const pr = readProgress(), target = climbTarget();
+    // the very first one is a mate in 1: a first puzzle should end in a win, not a wall
+    const first = !Object.keys(pr.rated || {}).length && !Object.keys(pr.solved || {}).length;
+    let best = -1, bestD = Infinity;
+    for (let i = 0; i < all.length; i++) {
+      const p = all[i];
+      if (p.skip || i === idx || pr.solved[p.id] || pr.rated[p.id]) continue;
+      if (first && p.mateIn !== 1) continue;
+      const d = Math.abs(ratingOf(p) - target);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return best >= 0 ? start(best) : nextUnsolved();
+  }
+
   function next() {
     const n = all.length;
     for (let k = 1; k <= n; k++) { const i = (((idx + k) % n) + n) % n; if (!all[i].skip) return start(i); }
@@ -215,7 +239,13 @@
   const K_PLAYER = 32;
   const ratingOf = (p) => (p && (cloudRatings[p.id] || p.rating)) || 1000;
   const rating = () => readProgress().rating;
-  function setRating(n) { if (n > 0) { const pr = readProgress(); pr.rating = Math.round(n); writeProgress(pr); } }
+  function setRating(n) {
+    if (!(n > 0)) return;
+    const pr = readProgress();
+    pr.rating = Math.round(n);
+    pr.peak = Math.max(pr.peak || 0, pr.rating);
+    writeProgress(pr);
+  }
   function setPuzzleRatings(map) { cloudRatings = map || {}; }
   function setPuzzleRating(id, r) { if (id && r > 0) cloudRatings[id] = r; }
 
@@ -228,7 +258,12 @@
     const expected = 1 / (1 + Math.pow(10, (rq - rp) / 400));
     const delta = Math.round(K_PLAYER * (score - expected));
     pr.rating = Math.max(100, rp + delta);
+    pr.peak = Math.max(pr.peak || 0, pr.rating);
     pr.rated[p.id] = { score, at: Date.now() };
+    // the climb moves on the same rated moment: a clean solve aims the next puzzle
+    // a step higher, a miss or a hint drops it below your rating for a while
+    pr.climb = score === 1 ? Math.min(CLIMB_MAX, (pr.climb || 0) + CLIMB_STEP)
+                           : Math.max(CLIMB_MIN, Math.min(0, (pr.climb || 0) - CLIMB_DROP));
     // rating after each rated attempt, for the profile chart: [ms, rating]
     if (!Array.isArray(pr.hist)) pr.hist = [];
     if (!pr.hist.length) pr.hist.push([Date.now() - 1, rp]);
@@ -414,6 +449,8 @@
       rated: Object.assign({}, remote.rated || {}, local.rated || {}),
       // the longer rating history is the one that has seen more attempts
       hist: (Array.isArray(remote.hist) && remote.hist.length > ((local.hist || []).length)) ? remote.hist.slice(-240) : (local.hist || []),
+      climb: latest(local) >= latest(remote) ? (local.climb | 0) : (remote.climb | 0),
+      peak: Math.max(local.peak | 0, remote.peak | 0, remote.rating > 0 ? remote.rating : local.rating),
     };
     writeProgress(merged);
     return merged;
@@ -441,13 +478,14 @@
       index: all.slice(0, idx).filter((q) => !q.skip).length, total: count(),
       solved: !!readProgress().solved[p.id],
       hinted, rating: readProgress().rating, puzzleRating: ratingOf(p),
+      peak: readProgress().peak, climb: readProgress().climb, target: climbTarget(),
       settle: lastSettle,
       alreadyRated: !!readProgress().rated[p.id],
     };
   }
 
   window.WCPUZZLE = {
-    attach, load, loadShort, list, count, start, startById, next, nextUnsolved, dailyId,
+    attach, load, loadShort, list, count, start, startById, next, nextUnsolved, nextClimb, climbTarget, dailyId,
     setPractice: function (v) { practice = !!v; },
     current, active, expected, submit, playReply, hint, state, progress, mergeProgress, exit, resetProgress,
     rating, setRating, ratingOf, setPuzzleRatings, setPuzzleRating,

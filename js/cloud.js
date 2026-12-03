@@ -310,6 +310,15 @@
     catch (e) { return null; }
   }
 
+  // Global puzzle leaderboard: { top:[{rank,name,rating,solved,me}], total, me:{rank,rating,solved}|null,
+  // me_rated, need }. Readable signed out too (me is then null). See sql/puzzle-board.sql.
+  async function puzzleBoard(limit) {
+    if (!client) return null;
+    const { data, error } = await client.rpc('hc_puzzle_board', { p_limit: limit || 10 });
+    if (error) { console.warn('[cloud] puzzleBoard:', error.message); return null; }
+    return data || null;
+  }
+
   // ---- daily puzzle ------------------------------------------------------
   // Counts for today's puzzle (and your own solve, if any). `who` is the
   // anonymous device id; signed in, the server uses the account instead.
@@ -395,7 +404,7 @@
     signOut, deleteAccount, currentUser, onChange,
     loadProfile, saveProfile, leaderboard,
     joinQueue, leaveQueue, findWaiting,
-    puzzleRatings, recordPuzzleAttempt, shareGame, sharedGame, dailyStats, dailySolve, arenaBoard, arenaReport, arenaRegister, arenaUnregister, streakRemind, streakUnremind,
+    puzzleRatings, recordPuzzleAttempt, puzzleBoard, shareGame, sharedGame, dailyStats, dailySolve, arenaBoard, arenaReport, arenaRegister, arenaUnregister, streakRemind, streakUnremind,
     saveGame, loadGames,
   };
 })();
