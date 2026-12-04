@@ -4302,7 +4302,10 @@ function paintDaily() {
     }
     h += '<div class="pzd-btns"><button class="act-btn primary" id="pzdShare" type="button">Share result</button>' +
          '<button class="act-btn" id="pzdMore" type="button">More puzzles</button></div>' +
-         '<div class="pzd-line pzd-next">Next daily in ' + dailyNextIn() + '</div>' + archiveHtml();
+         '<div class="pzd-line pzd-next">Next daily in ' + dailyNextIn() + '</div>' +
+         // sister site: tracks this daily next to Wordle, Connections and others with friends (counted there by utm_source)
+         '<a class="pzd-mc" href="https://mindclub.in/hollowchess/?utm_source=hollowchess" target="_blank" rel="noopener">' +
+         'Play Wordle or Connections too? Compare all your daily puzzles with friends on Mindclub \u2192</a>' + archiveHtml();
     if (isGuest()) h += '<button type="button" class="pzd-gate" data-gate="streak">' +
       (streak > 1 ? 'Sign in to keep your ' + streak + '-day streak on every device' : 'Sign in to keep your streak on every device') + '</button>';
     // the moment someone has just enjoyed a puzzle is the moment to ask
