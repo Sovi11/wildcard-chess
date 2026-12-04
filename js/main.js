@@ -1973,6 +1973,11 @@ const GATE_COPY = {
     return ['Keep solving puzzles', 'Your first puzzle was free. Sign in (free, ten seconds) to keep going: puzzles that get harder as you get better, ' +
       'and a puzzle rating on the global leaderboard' + (lead ? ' (' + lead.name + ' leads at ' + lead.rating + ')' : '') + '.'];
   },
+  dailies: function () {
+    const n = Math.max(0, dailyNo() - 1);
+    return ['Play the earlier dailies', 'Today\u2019s puzzle is free for everyone. Sign in (free, ten seconds) to go back and play all ' + n +
+      ' earlier ' + (n === 1 ? 'one' : 'ones') + ', with your streak and puzzle rating kept on every device.'];
+  },
   streak:  ['Keep your streak everywhere', 'Sign in and your daily streak and puzzle rating follow you to any phone or computer.'],
   pzrating: function () {
     const pr = WCPUZZLE.progress(), n = Object.keys(pr.solved || {}).length;
@@ -2304,6 +2309,8 @@ WCCLOUD.onChange(function (u) {
   if (u && welcomeEl && welcomeEl.classList.contains('show')) enterSite();
   // signed in from the puzzle gate: the locked puzzle is yours to solve, right where it is
   if (u && puzzleMode) { pzGated = false; paintPuzzle(); render(); fetchPzBoard(); }
+  // signed in from an earlier daily: open the day they tapped
+  if (u && pastPending && Date.now() - pastPending.at < 15 * 60000) { const n = pastPending.n; pastPending = null; openPastDaily(n); }
 });
 
 // The welcome screen must be there the instant the page paints — cloud init is
@@ -3895,6 +3902,7 @@ function paintPuzzle() {
   const p = WCPUZZLE.current();
   const df = pzDiff(st.puzzleRating, st.rating);
   pzEl.count.innerHTML = esc(dailyOn ? 'Daily #' + dailyDay + ' · rated ' + st.puzzleRating
+    : pastDay ? 'Daily #' + pastDay + ' · ' + dailyDate(pastDay) + ' · rated ' + st.puzzleRating
     : p.unrated && p.n ? 'Puzzle #' + p.n + ' · from the video'
     : 'Puzzle #' + (st.index + 1) + ' · rated ' + st.puzzleRating) +
     (p.unrated || starterOn ? '' : ' <span class="pz-diff ' + df[1] + '">' + df[0] + '</span>');
@@ -3977,6 +3985,7 @@ function loadPuzzle(starter) {
   dailyStop();                             // any other puzzle is not the daily; openDaily() turns it back on
   starterOn = false;                       // nor the starter; openStarter() turns that back on
   shortOn = false;                         // nor the one from a short; openShortPuzzle() turns that back on
+  pastDay = 0;                             // nor an earlier daily; openPastDaily() turns that back on
   WCPUZZLE.setPractice(false);
   pzNudgeReset();
   document.body.classList.remove('pz-wrong');
@@ -4023,6 +4032,8 @@ const DAILY_KEY = 'hollowchess.daily.v1', DAILY_EPOCH = Date.UTC(2026, 10, 21), 
 let dailyOn = false, dailyDay = 0, dailyStats = null, dailyTick = null, dailyFetched = 0;
 let starterOn = false;                    // the first-visit puzzle: it stays up when solved and offers a game
 let shortOn = false;                      // the puzzle from a short (hollowchess.com/p/N): it stays up when solved too
+let pastDay = 0;                          // an earlier day's daily, played from the archive (accounts only)
+let pastPending = null;                   // { n, at }: a guest tapped an earlier day and went to sign in
 const pzDailyEl = document.getElementById('pzDaily');
 setTimeout(function () { try { badgeCheck(); } catch (e) {} }, 1500);
 function dailyNo() { return Math.floor((Date.now() - DAILY_EPOCH) / DAY_MS) + 1; }
@@ -4257,12 +4268,9 @@ function paintDaily() {
   if (!dailyOn) {
     // an ordinary puzzle run: the daily is the thing worth coming back for, so
     // while today's is unsolved it is one tap away, with the streak it protects
-    const dd = dailyRead(), today = dd.days[dailyNo()], run = dailyStreak(dd);
-    if (today && today.ms) { pzDailyEl.hidden = true; return; }
-    pzDailyEl.innerHTML = '<button type="button" class="pzd-today" id="pzdToday">' +
-      (run > 0 ? '\ud83d\udd25 Today\u2019s puzzle keeps your ' + run + '-day streak' : 'Today\u2019s puzzle: the same one for everyone') +
-      '<small>new in ' + dailyNextIn() + '</small></button>';
-    pzDailyEl.hidden = false;
+    const h = (pastDay ? pastPanel() : todayButton()) + archiveHtml();
+    pzDailyEl.innerHTML = h;
+    pzDailyEl.hidden = !h;
     return;
   }
   const d = dailyRead(), rec = d.days[dailyDay] || {}, st = dailyToday();
@@ -4294,7 +4302,7 @@ function paintDaily() {
     }
     h += '<div class="pzd-btns"><button class="act-btn primary" id="pzdShare" type="button">Share result</button>' +
          '<button class="act-btn" id="pzdMore" type="button">More puzzles</button></div>' +
-         '<div class="pzd-line pzd-next">Next daily in ' + dailyNextIn() + '</div>';
+         '<div class="pzd-line pzd-next">Next daily in ' + dailyNextIn() + '</div>' + archiveHtml();
     if (isGuest()) h += '<button type="button" class="pzd-gate" data-gate="streak">' +
       (streak > 1 ? 'Sign in to keep your ' + streak + '-day streak on every device' : 'Sign in to keep your streak on every device') + '</button>';
     // the moment someone has just enjoyed a puzzle is the moment to ask
@@ -4315,7 +4323,78 @@ if (pzDailyEl) pzDailyEl.addEventListener('click', function (e) {
   else if (e.target.closest('#pzdSr')) streakRemindOn();
   else if (e.target.closest('#pzdShare')) shareDaily();
   else if (e.target.closest('#pzdMore')) loadNextPuzzle();
+  else if (e.target.closest('#pzdNextPast')) openPastDaily(nextPastDay());
+  else if (e.target.closest('[data-past]')) openPastDaily(+e.target.closest('[data-past]').dataset.past);
 });
+// ---- earlier dailies ----------------------------------------------------------
+// Today's puzzle is free for everyone. Every day before it is kept, and playing
+// those is what an account is for: a guest who taps one is asked to sign in, and
+// lands on that very day once they have. Solving one is a puzzle like any other
+// (rated on the first try); it never touches today's count or the streak.
+function dailyDate(no) {
+  return new Date(DAILY_EPOCH + (no - 1) * DAY_MS).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+function pastDone(rec) { return !!(rec && (rec.ms || rec.late)); }
+function nextPastDay() {                  // the latest earlier day not yet solved
+  const d = dailyRead();
+  for (let n = dailyNo() - 1; n >= 1; n--) if (n !== pastDay && !pastDone(d.days[n])) return n;
+  return 0;
+}
+function todayButton() {
+  const dd = dailyRead(), today = dd.days[dailyNo()], run = dailyStreak(dd);
+  if (today && today.ms) return '';
+  return '<button type="button" class="pzd-today" id="pzdToday">' +
+    (run > 0 ? '\ud83d\udd25 Today\u2019s puzzle keeps your ' + run + '-day streak' : 'Today\u2019s puzzle: the same one for everyone') +
+    '<small>new in ' + dailyNextIn() + '</small></button>';
+}
+function pastPanel() {
+  const st = WCPUZZLE.state();
+  if (!st || !st.finished) return todayButton();
+  const nx = nextPastDay();
+  return '<div class="pzd-line"><b>Daily #' + pastDay + ' solved.</b> ' +
+    (nx ? 'Daily #' + nx + ' is next, or go back to the climb.' : 'That is every earlier daily. Back to the climb?') + '</div>' +
+    '<div class="pzd-btns">' + (nx ? '<button class="act-btn primary" id="pzdNextPast" type="button">Daily #' + nx + ' \u2192</button>' : '') +
+    '<button class="act-btn' + (nx ? '' : ' primary') + '" id="pzdMore" type="button">More puzzles</button></div>' + todayButton();
+}
+function archiveHtml() {
+  const today = dailyNo(), total = today - 1;
+  if (total < 1) return '';
+  const d = dailyRead(), guest = isGuest();
+  let chips = '', done = 0;
+  for (let n = total; n >= 1; n--) {
+    const ok = pastDone(d.days[n]);
+    if (ok) done++;
+    chips += '<button type="button" class="pza-day' + (ok ? ' done' : '') + (n === pastDay ? ' on' : '') + (guest ? ' locked' : '') +
+      '" data-past="' + n + '" aria-label="Daily ' + n + ', ' + dailyDate(n) + (ok ? ', solved' : '') + (guest ? ', sign in to play' : '') + '">' +
+      '<b>#' + n + '</b><small>' + dailyDate(n) + '</small><i aria-hidden="true">' + (guest ? '\ud83d\udd12' : ok ? '\u2713' : '') + '</i></button>';
+  }
+  return '<div class="pz-arch"><div class="pza-head"><span class="pza-label">Earlier dailies</span><span class="pza-n">' +
+    (guest ? total + ' to play \u00b7 sign in' : done + ' of ' + total + ' solved') + '</span></div>' +
+    '<div class="pza-row">' + chips + '</div></div>';
+}
+async function openPastDaily(no) {
+  if (!(no >= 1 && no < dailyNo())) return;
+  if (isGuest()) { pastPending = { n: no, at: Date.now() }; askSignIn('dailies'); return; }
+  pastPending = null;
+  if (!puzzleMode) await startPuzzles();
+  if (!puzzleMode) return;
+  const id = WCPUZZLE.dailyId(no);
+  if (!id || !WCPUZZLE.list().some(function (p) { return p.id === id; })) return;
+  loadPuzzle(function () { return WCPUZZLE.startById(id); });
+  pastDay = no;
+  const p = WCPUZZLE.current();
+  pzSay('Daily #' + no + ', from ' + dailyDate(no) + '. ' + (p && p.mateIn === 1 ? 'Find the mate.' : 'Find the forced mate.') +
+    (game.canWildcard() ? ' You may move a square of the board this turn.' : ''));
+  WCSTATS.track('daily_past', { day: no, behind: dailyNo() - no });
+  paintPuzzle();
+}
+function pastSolved(clean) {
+  const d = dailyRead(), rec = d.days[pastDay] || (d.days[pastDay] = {});
+  if (pastDone(rec)) return;
+  rec.late = Date.now(); rec.clean = !!clean;
+  dailyWrite(d);
+  WCSTATS.track('daily_past_solved', { day: pastDay, clean: !!clean });
+}
 async function openDaily() {
   closeWelcome();
   try { localStorage.setItem(FIRSTKEY, '1'); } catch (e) {}     // arriving for the daily is not a "first game" visit
@@ -4874,6 +4953,7 @@ function puzzleSubmit(gm) {
     clearTimeout(pzAdvance);
     const hold = (!starterOn && !shortOn) ? pzReward(res.rated) : 0;
     if (dailyOn) dailySolved(!(before && (before.failed || before.hinted)));   // the daily stays up: its result is the point
+    else if (pastDay) pastSolved(!(before && (before.failed || before.hinted)));   // so does an earlier one: the next day is a tap away
     else if (!starterOn && !shortOn) pzAdvance = setTimeout(function () {
       if (puzzleMode) loadNextPuzzle();
     }, 1700 + hold);
