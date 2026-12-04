@@ -1,0 +1,30 @@
+# Hollow Chess
+
+> Hollow Chess is a free chess variant, played in the browser at https://hollowchess.com, where the board itself can move. Every third turn of the game is a board turn: instead of moving a piece, a player may lift an empty square and put it down anywhere that shares an edge with the rest of the board, leaving a hole behind. Holes block rooks, bishops and queens; knights jump over them. The pieces move as in normal chess and you still win by checkmate.
+
+Key facts:
+
+- Free, no download and no account needed to play. An optional account (Google or email) keeps your rating, record and past games across devices.
+- Ways to play: against bots (five strengths, Beginner to Brutal), ranked matchmaking with a rating ladder, live online with a friend from one shared link, two players on one screen, correspondence by link, a weekly Sunday Arena, and a daily puzzle.
+- Puzzles: over 150 forced mates in one and two where the key move is often a square, not a piece. One new daily puzzle, the same for everyone.
+- Games are recorded in Hollow Chess Notation (HCN): long-algebraic chess plus one operator, `>`, for moving a square (for example `e5>c9`).
+- Closest relatives among chess variants: Duck Chess (one shared blocker) and Infinite Chess (no edges). In Hollow Chess the board keeps 64 squares, but their arrangement changes permanently during the game.
+- Made by an independent developer. Source code: https://github.com/Sovi11/wildcard-chess
+
+## Rules and guides
+
+- [Full rules, FAQ and notation in one file](https://hollowchess.com/llms-full.txt): everything below as plain text
+- [How to play](https://hollowchess.com/how-to-play.html): the rules in one minute, what holes do, check, promotion, draws
+- [Strategy](https://hollowchess.com/strategy.html): plans and ideas specific to a board that moves
+- [Hollow Chess Notation](https://hollowchess.com/notation.html): how games are written down
+- [Chess variants compared](https://hollowchess.com/chess-variants.html): Chess960, Crazyhouse, Atomic, Duck Chess, Fog of War, Infinite Chess and Hollow Chess side by side
+
+## Play
+
+- [Play Hollow Chess](https://hollowchess.com/): bots, ranked, online with a friend, hotseat
+- [Daily puzzle](https://hollowchess.com/daily): one new puzzle a day
+- [Puzzles](https://hollowchess.com/puzzles.html): mate in 1 and 2 on a board that moves
+
+## Optional
+
+- [Privacy policy](https://hollowchess.com/privacy.html)

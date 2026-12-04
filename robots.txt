@@ -1,4 +1,26 @@
+# Search engines and AI assistants are welcome to read and cite Hollow Chess.
 User-agent: *
 Allow: /
+
+# Named explicitly so there's no doubt they're allowed.
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: Bingbot
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: DuckAssistBot
+User-agent: CCBot
+Allow: /
+
+# A plain-text summary for AI tools: https://hollowchess.com/llms.txt
+# Full rules in one file: https://hollowchess.com/llms-full.txt
 
 Sitemap: https://hollowchess.com/sitemap.xml

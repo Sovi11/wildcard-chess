@@ -1,0 +1,176 @@
+# Hollow Chess: complete rules, FAQ and notation
+
+Source: https://hollowchess.com. This file collects the site's rules and answers as plain text. When it and the
+How to play page differ, the How to play page is the authority: https://hollowchess.com/how-to-play.html
+
+## What Hollow Chess is
+
+Hollow Chess is a free chess variant where the board itself can move. It is chess with one extra rule: every third
+turn, you may move a square of the board instead of a piece. Everything else is the chess you already know. It is
+played in the browser at https://hollowchess.com, with no download and no account needed.
+
+In one sentence: the pieces play chess, the players reshape the board.
+
+## Rules
+
+### Pieces and winning
+
+The pieces start where they always do and move the way they always do. You win by checkmate.
+
+### Board turns
+
+Every third turn of the game is a board turn. The order goes like this, with board turns marked ✦:
+
+White, Black ✦, White, Black, White ✦, Black, White, Black ✦, and so on.
+
+So Black gets the first board turn (Black's 1st move), White gets one on White's 3rd move, Black again on Black's
+4th move, and it continues every third turn. Neither player ever has two board turns in a row. A board turn is a
+choice, not an obligation: you may move a piece as usual, or move a square.
+
+### Moving a square
+
+On your board turn, pick any empty square and lift it. Then set it down anywhere that shares an edge with the rest of
+the board. Touching only at a corner does not count. You can drop it into an existing hole, or outside the original
+eight by eight, so the board can grow in any direction. The square you lifted leaves a hole.
+
+You cannot lift a square with a piece on it, and you cannot make a board move that leaves your own king in check.
+
+### What holes do
+
+| Piece | Effect of a hole |
+|---|---|
+| Rook, bishop, queen | Cannot slide across a hole. The line stops at the edge of it. |
+| Knight | Jumps over holes, but must land on a real square. |
+| King | Cannot step into a hole. Castling needs every square between king and rook to exist. |
+| Pawn | Cannot advance into a hole. It promotes only when no square is left ahead of it in its file. |
+
+### Check and checkmate
+
+Check works as in chess, with one more way out: on a board turn you can lift a square the attacker slides through,
+and the check is gone. A position is only checkmate when no piece move and no board move saves the king. Positions
+that would be mate in ordinary chess are sometimes not mate here.
+
+The reverse also happens: dropping a square into a hole can open a line for your rook, bishop or queen, which gives
+check, or mate, without moving a piece at all.
+
+### Promotion and the edge of the world
+
+A pawn promotes when it reaches the edge of the board in its file, wherever that edge is. A lone hole directly in
+front of a pawn is not the edge, because the board may continue past it. If your opponent attaches a new square in
+front of your pawn, the edge has moved and the pawn has further to go.
+
+### Other chess rules
+
+- En passant works as in normal chess, but only on the immediate reply. Spending that reply on a board move gives up
+  the capture.
+- Castling works as in normal chess, with one extra condition: every square between king and rook must exist.
+- Stalemate, threefold repetition and the fifty-move rule all apply. Board moves do not reset the fifty-move count,
+  so a king that walls itself off on an island still ends the game in a draw.
+
+## How it differs from normal chess
+
+- The board is not fixed. It grows, shrinks and changes shape as you play.
+- Holes block lines. Bishops, rooks and queens cannot slide across a hole; knights jump them.
+- Promotion moves. Pawns promote at the edge of the world, so extending the board makes them march further.
+- Check has a second escape. On a board turn you can cut the attacker's line rather than run.
+
+## First ideas
+
+- Cut a line: if a bishop or queen is aiming at your king, remove one square on the diagonal between them.
+- Open a line: put a rook or queen on a file with a hole between it and the enemy king, then fill the hole on your
+  board turn. That is a discovered check made by the board.
+- Stop a pawn: a hole directly in front of a pawn freezes it. A new square beyond the last rank makes it march further.
+- Take away an escape square: lift the one empty square next to the enemy king that it could run to.
+
+More: https://hollowchess.com/strategy.html
+
+## Ways to play
+
+- Against bots: five strengths, from Beginner to Brutal. No account needed.
+- Ranked: Find a match looks for a human opponent of similar rating for 30 seconds, then falls back to the site's
+  resident pool of opponents, so you are never left waiting.
+- Online with a friend: send one link and play live in real time.
+- Two players, one screen: offline, pass the device after each move.
+- Correspondence: send a link after each move, for players who are never online at the same time.
+- Sunday Arena: one hour of ranked games every Sunday. A win is 2 points, a draw 1; most points wins.
+- Puzzles: over 150 forced mates in one and two, each with one proven solution. Many are solved by moving a square,
+  not a piece. A puzzle rating tracks your progress.
+- Daily puzzle: one new puzzle a day, the same for everyone, free without an account: https://hollowchess.com/daily
+
+An optional account (Google or email) keeps your rating, record and past games across devices.
+
+## Hollow Chess Notation (HCN)
+
+Games are written in long-algebraic chess notation plus one new operator, `>`, for moving a square. Rule of thumb:
+`-` and `x` move pieces, `>` moves the world.
+
+| Notation | Meaning |
+|---|---|
+| `e2-e4` | pawn move |
+| `Nb1-c3` | knight from b1 to c3 |
+| `Qd4xh8` | queen captures on h8 |
+| `e5xd6 ep` | en passant capture |
+| `O-O` / `O-O-O` | castling |
+| `a7-a8=Q` | promotion, at the edge of the world wherever it is (`e8-e9=Q` is legal on a grown board) |
+| `e5>c9` | square move: the empty square e5 is lifted and attached at c9; e5 becomes a hole |
+| `+` / `#` | check / checkmate |
+
+Files run a to z from left to right and ranks are numbered from 1 upward. A square added above the 8th rank is on
+rank 9; one below rank 1 is on rank 0, then -1. Full specification: https://hollowchess.com/notation.html
+
+## Compared with other chess variants
+
+| Variant | What it changes |
+|---|---|
+| Chess960 (Fischer Random) | The starting position |
+| Crazyhouse | Captured pieces can be dropped back on the board |
+| Atomic | Captures explode and remove neighbouring pieces |
+| King of the Hill | A king reaching the centre also wins |
+| Three-check | Giving check three times wins |
+| Duck Chess | A shared blocker is placed after every move |
+| Fog of War | You only see squares your pieces can reach |
+| Infinite Chess | The board has no edges |
+| Hollow Chess | The shape of the board: every third turn a square may be lifted and moved |
+
+Compared with Duck Chess, the changes in Hollow Chess are permanent and add up: a hole stays until someone spends a
+turn filling it. Compared with Infinite Chess, the board stays small enough to read at a glance. Unlike most
+variants, checkmate is still the only way to win, so ordinary chess skill carries over directly.
+
+More: https://hollowchess.com/chess-variants.html
+
+## FAQ
+
+**What is Hollow Chess?**
+A free online chess variant where every third turn you may move an empty square of the board instead of a piece.
+Holes block bishops, rooks and queens. You win by checkmate.
+
+**Is Hollow Chess free?**
+Yes. It is free in the browser, with no download and no account needed. An account is optional.
+
+**Who goes first, and who gets the first board turn?**
+White moves first, as in chess. Black gets the first board turn, on Black's first move, which balances White's
+first-move advantage. After that, every third turn of the game is a board turn.
+
+**Do I have to move a square on a board turn?**
+No. A board turn is a choice: move a piece as usual, or move a square.
+
+**Can I move a square that has a piece on it?**
+No. Only empty squares can be lifted.
+
+**Can knights cross holes?**
+Yes. Knights jump over holes, but must land on a real square.
+
+**How do you get out of check?**
+As in chess, or, on a board turn, by lifting a square the attacking piece slides through so its line is cut.
+
+**When does a pawn promote?**
+When no square is left ahead of it in its file. If the board grows past the 8th rank, the pawn must go further.
+
+**Can I play with a friend?**
+Yes: live online from one shared link, on one screen, or by correspondence links.
+
+**Is there a daily puzzle?**
+Yes, one new puzzle every day, the same for everyone: https://hollowchess.com/daily
+
+**Where can I play?**
+https://hollowchess.com
