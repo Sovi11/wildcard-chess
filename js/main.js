@@ -138,6 +138,14 @@ function render() {
   if (selected) {
     svg += `<rect x="${X(selected.c)}" y="${Y(selected.r)}" width="1" height="1" class="${mode === 'movecell' ? 'selcell' : 'sel'}"/>`;
   }
+  // the piece in hand cannot move: mark the ones that can
+  if (B === game && mode === 'normal' && selected && !legal.length && game.get(selected.c, selected.r)) {
+    for (const [k, pc] of game.board) {
+      if (pc.color !== game.turn) continue;
+      const q = parseKeyJS(k);
+      if (game.legalMoves(q.c, q.r).length) svg += `<rect x="${X(q.c) + 0.05}" y="${Y(q.r) + 0.05}" width="0.9" height="0.9" rx="0.1" class="mover"/>`;
+    }
+  }
 
   if (B === game) {
     if (preSel) svg += `<rect x="${X(preSel.c)}" y="${Y(preSel.r)}" width="1" height="1" class="presel"/>`;
@@ -373,6 +381,24 @@ function cellTargets(B, c, r) {
   return out;
 }
 
+// Pick up one of your pieces. If it has nowhere to go, say why and show which
+// pieces can move: a selected piece with no dots under it just looked frozen
+// ("the pieces randomly freeze and I lose"), most often while in check.
+function pickPiece(c, r) {
+  selected = { c, r }; legal = game.legalMoves(c, r);
+  if (!legal.length && ui.hint) {
+    let movers = 0;
+    for (const [k, pc] of game.board) if (pc.color === game.turn) { const q = parseKeyJS(k); if (game.legalMoves(q.c, q.r).length) movers++; }
+    const chk = game.status === 'check', sq = game.canWildcard();
+    ui.hint.textContent = !movers
+      ? (chk ? 'You are in check and no piece can stop it. ' : 'None of your pieces can move. ') + (sq ? 'Move a square of the board instead: tap an empty square.' : '')
+      : (chk ? 'You are in check, and that piece cannot stop it. The highlighted pieces can.'
+             : 'That piece has no legal move: it is blocked, or moving it would leave your king in check. The highlighted pieces can move.') +
+        (sq ? ' Or move a square of the board.' : '');
+  }
+  render();
+}
+
 function onSquare(c, r) {
   const p = game.hasCell(c, r) ? game.get(c, r) : null;
 
@@ -395,7 +421,7 @@ function onSquare(c, r) {
     // put the square down and pick the piece up, instead of ignoring the tap.
     if (p && p.color === game.turn) {
       setMode('normal');
-      selected = { c, r }; legal = game.legalMoves(c, r); render(); return;
+      pickPiece(c, r); return;
     }
     return;
   }
@@ -412,10 +438,10 @@ function onSquare(c, r) {
     if (game.makeMove(selected.c, selected.r, c, r)) {
       done({ kind: 'm', from: { c: selected.c, r: selected.r }, to: { c: c, r: r } }); return;
     }
-    if (p && p.color === game.turn) { selected = { c, r }; legal = game.legalMoves(c, r); render(); return; }
+    if (p && p.color === game.turn) { pickPiece(c, r); return; }
     selected = null; legal = []; render(); return;
   }
-  if (p && p.color === game.turn) { selected = { c, r }; legal = game.legalMoves(c, r); render(); return; }
+  if (p && p.color === game.turn) { pickPiece(c, r); return; }
 
   // Board turn, nothing selected, empty square: ONE click lifts it. A second
   // click on a dashed spot places it; clicking it again puts it back down.
@@ -1970,7 +1996,7 @@ const GATE_COPY = {
   board:   ['Put your name on the board', 'Guests are not listed. Sign in and your name and rating appear on the leaderboard and in the arena standings.'],
   puzzles: function () {
     const lead = pzBoardData && pzBoardData.top && pzBoardData.top[0];
-    return ['Keep solving puzzles', 'Your first puzzle was free. Sign in (free, ten seconds) to keep going: puzzles that get harder as you get better, ' +
+    return ['Keep solving puzzles', 'Your first five puzzles were free. Sign in (free, ten seconds) to keep going: puzzles that get harder as you get better, ' +
       'and a puzzle rating on the global leaderboard' + (lead ? ' (' + lead.name + ' leads at ' + lead.rating + ')' : '') + '.'];
   },
   dailies: function () {
@@ -3848,16 +3874,25 @@ document.addEventListener('click', function (e) {
   }
 });
 
-// ---- one free puzzle, then an account ---------------------------------------------
+// ---- five free puzzles, then an account ---------------------------------------------
 // A guest gets the first-visit puzzle, the daily, links from friends and shorts,
 // and ONE puzzle from the run. The next one goes up on the board, locked: you can
 // see what you would be solving, and its rating, but moving needs an account.
-function pzFreeId() { try { return localStorage.getItem(PZFREE) || ''; } catch (e) { return ''; } }
+// Five, not one (v122): with a single free puzzle the lock went up before anyone
+// had a rating worth keeping, and in its first three days nobody signed in at it.
+const PZ_FREE_N = 5;
+function pzFreeIds() { try { return (localStorage.getItem(PZFREE) || '').split(',').filter(Boolean); } catch (e) { return []; } }
+function pzFreeLeft() { return Math.max(0, PZ_FREE_N - pzFreeIds().length); }
+function pzFreeUse(id) {
+  const ids = pzFreeIds();
+  if (!id || ids.indexOf(id) >= 0 || ids.length >= PZ_FREE_N) return;
+  ids.push(id);
+  try { localStorage.setItem(PZFREE, ids.join(',')); } catch (e) {}
+}
 function pzGuestBlocked(p) {
   if (!p || !isGuest()) return false;
-  const free = pzFreeId();
-  if (free) return free !== p.id;
-  return Object.keys(WCPUZZLE.progress().rated || {}).length >= 2;   // played here before the gate existed
+  const ids = pzFreeIds();
+  return ids.indexOf(p.id) < 0 && ids.length >= PZ_FREE_N;
 }
 // Every puzzle that comes from the run goes through here (the lobby, Next, the
 // automatic advance, "More puzzles", the session list).
@@ -3885,13 +3920,13 @@ function paintGate(st) {
       lock.innerHTML = '<div class="pzl-card"><span class="pzl-k">Next puzzle · rated ' + st.puzzleRating +
         ' · <span class="pz-diff ' + df[1] + '">' + df[0] + '</span></span>' +
         '<b class="pzl-h">Sign in to solve it</b>' +
-        '<span class="pzl-s">Your first puzzle was free. With an account the puzzles climb with you and your rating goes on the global leaderboard.</span>' +
+        '<span class="pzl-s">Your five free puzzles are done. With an account the puzzles climb with you and your rating goes on the global leaderboard.</span>' +
         '<button type="button" class="act-btn primary pzl-btn" data-gate="puzzles">Sign in · free</button></div>';
     }
   }
   if (card) {
     card.hidden = !pzGated;
-    if (pzGated) card.innerHTML = '<b>That was your free puzzle.</b> Sign in to keep going. It takes ten seconds and costs nothing.' +
+    if (pzGated) card.innerHTML = '<b>Those were your five free puzzles.</b> Sign in to keep going. It takes ten seconds and costs nothing.' +
       '<button type="button" class="act-btn primary" data-gate="puzzles">Sign in to keep solving</button>';
   }
 }
@@ -4898,7 +4933,7 @@ function afterRated(r) {
 // before it, so you can try again from the same picture rather than restarting.
 function puzzleSubmit(gm) {
   const before = WCPUZZLE.state();
-  if (pzRun && isGuest() && !pzFreeId() && before) { try { localStorage.setItem(PZFREE, before.id); } catch (e) {} }
+  if (pzRun && isGuest() && before) pzFreeUse(before.id);
   const res = WCPUZZLE.submit(gm);
   selected = null; legal = []; hintMove = null; setMode('normal');
   if (!res.ok && res.state === 'wrong') {
