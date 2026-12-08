@@ -21,9 +21,14 @@ const probe = () => {
   for (const el of root.querySelectorAll('button, a, input, select, [role="button"]')) {
     if (!vis(el) || el.closest('[hidden]')) continue;
     let p = el, clipped = false;                    // inside a scroller or behind a closed <details>: not on screen
-    while ((p = p.parentElement)) { if (p.tagName === 'DETAILS' && !p.open && !el.closest('summary')) clipped = true; }
-    if (clipped) continue;
     const r = el.getBoundingClientRect();
+    while ((p = p.parentElement)) {
+      if (p.tagName === 'DETAILS' && !p.open && !el.closest('summary')) clipped = true;
+      // a strip that scrolls sideways on purpose (the earlier dailies): what it hides is not off the screen
+      const ox = getComputedStyle(p).overflowX;
+      if (ox === 'auto' || ox === 'scroll' || ox === 'hidden') { const pr = p.getBoundingClientRect(); if (r.right > pr.right + 1 || r.left < pr.left - 1) clipped = true; }
+    }
+    if (clipped) continue;
     if (r.right > vw + 1 || r.left < -1) out.off.push(name(el) + ' ' + Math.round(r.left) + '..' + Math.round(r.right));
     if ((r.width < 28 || r.height < 28) && el.tagName !== 'A' && el.type !== 'checkbox') out.small.push(name(el) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
   }
