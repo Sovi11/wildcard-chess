@@ -4542,7 +4542,41 @@ function paintArena() {
     : (isGuest() ? 'Guests show as Guest. Sign in to put your name on the board.' : '');
   if (isGuest() && !you) $('arenaYou').dataset.gate = 'board'; else delete $('arenaYou').dataset.gate;
   $('arenaGo').querySelector('.find-title').textContent = ck.live ? 'Play now' : 'Invite players';
+  paintArenaPrize(ck, b, you);
   paintArenaReg();
+}
+// A prize arena (sql/arena-prizes.sql): the terms before and during, your count
+// toward the draw while it runs, and the names once it has been drawn.
+function arenaTerms(ev) {
+  const rs = function (n) { return '₹' + Number(n).toLocaleString('en-IN'); }, bits = [];
+  if (ev.top_prize > 0) bits.push(rs(ev.top_prize) + ' to the winner');
+  if (ev.draw_prizes > 0) bits.push(ev.draw_prizes + ' × ' + rs(ev.draw_amount) + ' drawn at random from everyone who finishes ' +
+    ev.min_games + (ev.min_games === 1 ? ' game' : ' games'));
+  return bits.join(', and ') + '.';
+}
+function paintArenaPrize(ck, b, you) {
+  const el = document.getElementById('arenaPrize');
+  if (!el) return;
+  const rs = function (n) { return '₹' + Number(n).toLocaleString('en-IN'); };
+  const next = b && !ck.live && b.next_event, cur = b && b.event && ((ck.live && b.live) || (!ck.live && !b.live)) ? b.event : null;
+  let h = '';
+  if (ck.live && cur) {
+    const g = you ? you.games : 0, left = Math.max(0, cur.min_games - g);
+    h = '<b>' + esc(cur.title) + '</b><span>' + arenaTerms(cur) + '</span>' +
+      (cur.draw_prizes > 0 ? '<span class="ap-you">' + (isGuest() ? 'Sign in to be in the draw: prizes go to accounts.'
+        : left ? 'You: ' + g + ' of ' + cur.min_games + ' games for the draw.' : 'You are in the draw.') + '</span>' : '');
+  } else if (next) {
+    h = '<b>Prize arena: ' + esc(next.title) + '</b><span>' + arenaTerms(next) + ' Free to enter.</span>' +
+      (isGuest() ? '<span class="ap-you">Sign in before it starts: prizes go to accounts.</span>' : '');
+  } else if (cur) {
+    const win = cur.prizes.filter(function (p) { return p.kind === 'winner'; }), dr = cur.prizes.filter(function (p) { return p.kind === 'draw'; });
+    h = '<b>' + esc(cur.title) + ': prizes</b>' + (cur.drawn
+      ? (win.length ? '<span>Winner: ' + esc(win[0].name) + ', ' + rs(win[0].amount) + '.</span>' : '') +
+        (dr.length ? '<span>Draw (' + rs(dr[0].amount) + ' each): ' + dr.map(function (p) { return esc(p.name); }).join(', ') + '.</span>' : '') +
+        '<span class="ap-you">Winners are contacted on the email of their account.</span>'
+      : '<span>' + cur.eligible + (cur.eligible === 1 ? ' player' : ' players') + ' qualified for the draw. The names go up here once it is drawn.</span>');
+  }
+  el.hidden = !h; el.innerHTML = h;
 }
 function openArena() {
   if (!arenaEl) return;
