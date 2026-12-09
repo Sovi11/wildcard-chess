@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { svg } = require('./puzzle-svg.js');
+const pages = require('./build-puzzle-pages.js');
 const data = require('../js/puzzle-data.json');
 
 // the same filter js/puzzles.js applies: full-size boards, no pawn on a back rank
@@ -75,6 +76,7 @@ const html = `<!DOCTYPE html>
   figure { margin:0 0 12px; padding:16px; background:var(--card); border:1px solid var(--rule); border-radius:12px; }
   figure svg.pz { display:block; width:100%; max-width:352px; height:auto; margin:0 auto; }
   figcaption { margin-top:10px; text-align:center; font-size:15px; color:var(--muted); }
+  .pzlist { line-height:2; } .pzlist a { display:inline-block; min-width:34px; padding:0 4px; text-align:center; }
   footer { margin-top:44px; padding-top:16px; border-top:1px solid var(--rule); font-size:14.5px; color:var(--muted); }
   @media (max-width:520px) { h1 { font-size:32px; } h2 { font-size:23px; } }
 </style>
@@ -113,6 +115,8 @@ ${blocks}
 <li><strong>A daily puzzle</strong>, the same for everyone, with a clock, a streak and a result you can share without spoiling it.</li>
 </ul>
 
+${pages.indexHtml()}
+
 <h2>The daily puzzle</h2>
 <p>One puzzle is chosen each day and changes at midnight UTC. Everyone gets the same position, so you can compare times with a friend. Solve it on consecutive days to build a streak; there are badges at 3, 7, 10, 30, 50 and 100 days.</p>
 <p><a class="cta" href="/#daily">Open today&rsquo;s puzzle</a></p>
@@ -126,4 +130,5 @@ ${blocks}
 `;
 
 fs.writeFileSync(path.join(__dirname, '..', 'puzzles.html'), html);
+pages.build();
 console.log('puzzles.html', html.length, 'bytes;', total, 'puzzles');
