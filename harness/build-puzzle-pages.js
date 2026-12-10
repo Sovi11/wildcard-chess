@@ -13,7 +13,8 @@ const data = require('../js/puzzle-data.json');
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'puzzle');
 const SITE = 'https://hollowchess.com';
-const TODAY = new Date().toISOString().slice(0, 10);
+// the date the puzzle set was last built, not today's: a page that has not changed must not look changed
+const TODAY = String(data.generated || '2026-12-09').slice(0, 10);
 
 // the same filter js/puzzles.js applies: full-size boards, no pawn on a back rank
 const skip = (p) => {
@@ -162,5 +163,5 @@ function build() {
   console.log(shown.length + ' puzzle pages -> puzzle/; sitemap.xml has ' + (keep.length - 2 + add.length) + ' urls');
 }
 
-module.exports = { indexHtml, build };
+module.exports = { indexHtml, build, describe, CSS, num, cap, shown };
 if (require.main === module) build();

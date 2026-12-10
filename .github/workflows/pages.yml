@@ -12,6 +12,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # the daily puzzle page names today's puzzle, so it is rebuilt just after the day rolls over (00:00 UTC)
+  schedule:
+    - cron: '4 0 * * *'
 
 permissions:
   contents: read
@@ -36,10 +39,12 @@ jobs:
             js
             icons
             puzzle
+            harness
       - name: Assemble the site
         run: |
+          node harness/build-daily-page.js
           mkdir _site
-          cp index.html daily.html 404.html privacy.html delete-account.html dashboard.html how-to-play.html notation.html strategy.html puzzles.html chess-variants.html link.html styles.css sw.js manifest.webmanifest robots.txt sitemap.xml llms.txt llms-full.txt favicon.ico CNAME googlef79934c1cde9d5a0.html _site/
+          cp index.html daily.html 404.html privacy.html delete-account.html dashboard.html how-to-play.html notation.html strategy.html puzzles.html daily-chess-puzzle.html chess-variants.html link.html styles.css sw.js manifest.webmanifest robots.txt sitemap.xml llms.txt llms-full.txt favicon.ico CNAME googlef79934c1cde9d5a0.html _site/
           cp -r js icons puzzle _site/
           du -sh _site
       - uses: actions/configure-pages@v5

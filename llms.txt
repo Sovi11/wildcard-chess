@@ -22,7 +22,7 @@ Key facts:
 ## Play
 
 - [Play Hollow Chess](https://hollowchess.com/): bots, ranked, online with a friend, hotseat
-- [Daily puzzle](https://hollowchess.com/daily): one new puzzle a day
+- [Daily puzzle](https://hollowchess.com/daily-chess-puzzle.html): one new puzzle a day, with today's position
 - [Puzzles](https://hollowchess.com/puzzles.html): mate in 1 and 2 on a board that moves
 
 ## Optional
