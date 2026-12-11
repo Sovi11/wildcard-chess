@@ -79,13 +79,13 @@ const html = `<!DOCTYPE html>
 <body>
 <div class="wrap">
 <nav><a class="brand" href="/">Hollow Chess</a><a href="/how-to-play.html">How to play</a><a href="/strategy.html">Strategy</a><a href="/puzzles.html">Puzzles</a><a href="/">Play</a></nav>
-<h1>Today&rsquo;s daily chess puzzle</h1>
-<p class="lede">One new puzzle every day, the same for everyone, on a chess board with squares missing. This is daily #${today}, for ${when}.</p>
+<h1 id="dh">Today&rsquo;s daily chess puzzle</h1>
+<p class="lede" id="dl">One new puzzle every day, the same for everyone, on a chess board with squares missing. This is daily #${today}, for ${when}.</p>
 <figure>${svg(p.id, 50).svg}<figcaption>Daily #${today}: ${cap(d.me)} to move, mate in ${p.mateIn}.</figcaption></figure>
 <ul class="facts"><li>Mate in <b>${p.mateIn}</b></li><li><b>${cap(d.me)}</b> to move</li><li>Puzzle rating <b>${p.rating}</b></li><li><b>${d.pieces}</b> pieces</li><li><b>${d.holes}</b> ${d.holes === 1 ? 'square' : 'squares'} missing</li></ul>
 <a class="cta" href="/#daily">Solve today&rsquo;s puzzle</a>
 
-<h2>Today&rsquo;s position</h2>
+<h2 id="dp">Today&rsquo;s position</h2>
 <p>White has a ${d.men('white')}. Black has a ${d.men('black')}.</p>
 <p>The board is ${d.shape}. ${d.holeText} Rooks, bishops and queens cannot cross a missing square, a king cannot step into one, and a knight jumps over.</p>
 <p>${d.when}</p>
@@ -109,6 +109,17 @@ ${earlier.length ? '<h2>The last week</h2>\n<ul class="days">\n' + earlier.join(
 <p><a class="cta" href="/#daily">Open today&rsquo;s puzzle</a></p>
 <footer>Hollow Chess is a chess variant that runs in your browser. <a href="/">Play it now</a> · <a href="/how-to-play.html">How to play</a> · <a href="/strategy.html">Strategy</a> · <a href="/puzzles.html">Puzzles</a> · <a href="/chess-variants.html">Chess variants compared</a> · <a href="/privacy.html">Privacy</a></footer>
 </div>
+<script>
+// GitHub runs the daily rebuild late, sometimes by hours. Until it lands, do not
+// call yesterday's position "today's": say which day it was and point at the new one.
+(function () {
+  var now = Math.floor((Date.now() - Date.UTC(2026, 10, 21)) / 86400000) + 1;
+  if (now === ${today}) return;
+  document.getElementById('dh').textContent = 'Daily chess puzzle #${today}';
+  document.getElementById('dl').textContent = 'This was the daily puzzle for ${when}. A new one is out: one puzzle every day, the same for everyone, on a chess board with squares missing.';
+  document.getElementById('dp').textContent = 'The position for ${when}';
+})();
+</script>
 </body>
 </html>
 `;
