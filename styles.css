@@ -2617,3 +2617,19 @@ body.deco.ink #lobby.home .lobby-foot { margin-top: 28px; padding-top: 16px; bor
   body.deco.ink #lobby.home .lobby-modes { gap: 10px; }
   body.deco.ink #lobby.home .lobby-modes > .mode-card { min-height: 104px; padding: 14px; }
 }
+
+/* the first visit: one card above everything else on the home screen */
+#lobby.home .home-new { display: none; }
+#lobby.home.newcomer .home-new { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 22px; align-items: center; margin: 0 0 16px; padding: 22px;
+  background: var(--card); border: 1px solid var(--rule-strong); border-radius: 16px; }
+#lobby.home .hn-art { width: 100%; height: auto; border-radius: 8px; background: #0e0f12; }
+#lobby.home .hn-title { margin: 6px 0 6px; font-size: 24px; font-weight: 650; letter-spacing: -.03em; line-height: 1.15; }
+#lobby.home .hn-text { margin: 0 0 14px; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+#lobby.home .hn-btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+body.deco.ink #lobby.home .hn-try { width: auto; padding: 12px 26px; }
+@media (max-width: 700px) {
+  #lobby.home.newcomer .home-new { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px; }
+  #lobby.home .hn-art { max-width: 260px; margin: 0 auto; }
+  body.deco.ink #lobby.home .hn-try { width: 100%; }
+  #lobby.home .hn-title { font-size: 21px; }
+}

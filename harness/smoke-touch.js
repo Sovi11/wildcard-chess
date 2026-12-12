@@ -22,8 +22,8 @@ const myTurn = (page) => page.waitForFunction(() => game.turn === 'white' && !ai
 
 async function intoBotGame(page) {
   await page.goto(BASE + '/?touch=' + Date.now());
-  await page.waitForFunction(() => { const t = document.getElementById('tutorial'); return t && t.classList.contains('show'); });
-  await page.evaluate(() => document.getElementById('tutTry').click());
+  await page.waitForFunction(() => document.getElementById('lobby').classList.contains('newcomer'));
+  await page.evaluate(() => document.getElementById('hnTry').click());
   await page.waitForFunction(() => typeof starterOn !== 'undefined' && starterOn && puzzleMode);
   await page.evaluate(() => { const a = WCPUZZLE.expected(); onSquare(a.from.c, a.from.r); onSquare(a.to.c, a.to.r); });
   await page.waitForTimeout(1600);

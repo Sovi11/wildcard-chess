@@ -1425,6 +1425,7 @@ if (botListEl) botListEl.addEventListener('click', function (e) {
 function openLobby() {
   // home is the base; "back to the board" only means something when a game or puzzle is waiting there
   lobbyEl.classList.toggle('ingame', !!(puzzleMode || (gameActs.length && !gameOver())));
+  lobbyEl.classList.toggle('newcomer', firstVisit());
   renderLobby(); renderLeaderboard(); resetQueueUI(); lobbyEl.classList.add('show'); updateAmbient();
   paintDailyCard(); dailyFetch(); paintArenaCard();
   if (pendingOnboard) { const r = pendingOnboard; pendingOnboard = null; maybeOnboard(r); }
@@ -5320,6 +5321,10 @@ function showIntro() {
   });
   updateAmbient();
 }
+// the "new here?" card on the home screen: the same three ways in the intro card offered
+bind('hnTry', function () { WCSTATS.track('intro', { a: 'try', home: true }); openStarter(); });
+bind('hnPlay', function () { WCSTATS.track('intro', { a: 'play', home: true }); closeLobby(); startFirstGame(); });
+bind('hnTour', function () { WCSTATS.track('intro', { a: 'tour', home: true }); WCTUT.open(updateAmbient); updateAmbient(); });
 async function openStarter() {
   await startPuzzles();
   if (!puzzleMode || !WCPUZZLE.list().some(function (p) { return p.id === STARTER_ID; })) return;
@@ -5366,7 +5371,8 @@ if (resumedGame) {
 if (arenaFromHash()) { try { localStorage.setItem(FIRSTKEY, '1'); } catch (e) {} closeWelcome(); if (!resumedGame) openLobby(); openArena(); } else if (!bootedFromLink && !bootPuzzle && !bootShortPz) {
   // the welcome screen owns the first paint; enterSite() opens the lobby after
   const w = document.getElementById('welcome');
-  if (w && w.classList.contains('show') && firstVisit()) { startFirstGame(); showIntro(); }
+  // a first visit lands on the home screen, with the "new here?" card on top of it
+  if (w && w.classList.contains('show') && firstVisit()) { closeWelcome(); openLobby(); WCSTATS.track('intro', { a: 'shown', home: true }); }
   else if (!w || !w.classList.contains('show')) openLobby();
 }
 if (bootedFromLink && shareMsgEl) shareMsgEl.textContent = "Your friend's move is loaded. Your turn.";

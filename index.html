@@ -34,7 +34,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" /></noscript>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=125" />
+  <link rel="stylesheet" href="styles.css?v=126" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -102,6 +102,32 @@
 
       <div class="home-grid">
       <div class="home-main">
+      <section id="homeNew" class="home-new" aria-label="New to Hollow Chess">
+        <svg class="hn-art" viewBox="0 0 200 100" aria-hidden="true">
+          <rect x="0" y="0" width="50" height="50" fill="#6f7a86"/><rect x="50" y="0" width="50" height="50" fill="#d9d6cb"/>
+          <rect x="150" y="0" width="50" height="50" fill="#d9d6cb"/>
+          <rect x="0" y="50" width="50" height="50" fill="#d9d6cb"/><rect x="50" y="50" width="50" height="50" fill="#6f7a86"/>
+          <rect x="150" y="50" width="50" height="50" fill="#6f7a86"/>
+          <rect x="100" y="50" width="50" height="50" fill="#d9d6cb" stroke="#c8f03c" stroke-width="3">
+            <animate attributeName="y" values="50;50;0;0;50" keyTimes="0;.25;.5;.9;1" dur="4s" repeatCount="indefinite"/>
+          </rect>
+          <text x="25" y="39" font-size="38" text-anchor="middle" fill="#fff" stroke="#0b0c0e" stroke-width="1">&#9820;</text>
+          <text x="175" y="39" font-size="38" text-anchor="middle" fill="#0b0c0e" stroke="#f2f1ed" stroke-width="1">&#9818;</text>
+          <line x1="48" y1="25" x2="150" y2="25" stroke="#c8f03c" stroke-width="3" stroke-dasharray="6 5" opacity="0">
+            <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.5;.55;.9;1" dur="4s" repeatCount="indefinite"/>
+          </line>
+        </svg>
+        <div class="hn-body">
+          <div class="home-kicker">New here?</div>
+          <h3 class="hn-title">Chess, but you can move the squares</h3>
+          <p class="hn-text">Every third turn you may slide an empty square of the board instead of moving a piece. Holes stop rooks, bishops and queens. Fill the hole and the rook gives check.</p>
+          <div class="hn-btns">
+            <button id="hnTry" class="find-btn hn-try" type="button"><span class="find-title">Try it</span><span class="find-sub">Mate in 1 · takes a minute</span></button>
+            <button id="hnPlay" class="ghost-btn" type="button">Play a game</button>
+            <button id="hnTour" class="ghost-btn" type="button">How it works</button>
+          </div>
+        </div>
+      </section>
       <div class="home-hero">
       <div class="queue-box">
         <div class="home-kicker">Ranked</div>
@@ -734,29 +760,29 @@
     </main>
   </div>
 
-  <script defer src="js/platform.js?v=125"></script>
+  <script defer src="js/platform.js?v=126"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script defer src="js/config.js?v=125"></script>
-  <script defer src="js/stats.js?v=125"></script>
-  <script defer src="js/cloud.js?v=125"></script>
-  <script defer src="js/postgame-feedback.js?v=125"></script>
-  <script defer src="js/engine.js?v=125"></script>
-  <script defer src="js/pieces.js?v=125"></script>
-  <script defer src="js/themes.js?v=125"></script>
-  <script defer src="js/sound.js?v=125"></script>
-  <script defer src="js/tutorial.js?v=125"></script>
-  <script defer src="js/ai.js?v=125"></script>
-  <script defer src="js/ladder.js?v=125"></script>
+  <script defer src="js/config.js?v=126"></script>
+  <script defer src="js/stats.js?v=126"></script>
+  <script defer src="js/cloud.js?v=126"></script>
+  <script defer src="js/postgame-feedback.js?v=126"></script>
+  <script defer src="js/engine.js?v=126"></script>
+  <script defer src="js/pieces.js?v=126"></script>
+  <script defer src="js/themes.js?v=126"></script>
+  <script defer src="js/sound.js?v=126"></script>
+  <script defer src="js/tutorial.js?v=126"></script>
+  <script defer src="js/ai.js?v=126"></script>
+  <script defer src="js/ladder.js?v=126"></script>
   <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script defer src="js/matchmaking.js?v=125"></script>
-  <script defer src="js/net.js?v=125"></script>
-  <script defer src="js/share.js?v=125"></script>
-  <script defer src="js/analysis.js?v=125"></script>
-  <script defer src="js/solver.js?v=125"></script>
-  <script defer src="js/puzzles.js?v=125"></script>
-  <script defer src="js/main.js?v=125"></script>
-  <script defer src="js/ui.js?v=125"></script>
-  <script defer src="js/native.js?v=125"></script>
+  <script defer src="js/matchmaking.js?v=126"></script>
+  <script defer src="js/net.js?v=126"></script>
+  <script defer src="js/share.js?v=126"></script>
+  <script defer src="js/analysis.js?v=126"></script>
+  <script defer src="js/solver.js?v=126"></script>
+  <script defer src="js/puzzles.js?v=126"></script>
+  <script defer src="js/main.js?v=126"></script>
+  <script defer src="js/ui.js?v=126"></script>
+  <script defer src="js/native.js?v=126"></script>
   <script>
     // not inside the phone app: its files are already on the device
     var isApp = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());

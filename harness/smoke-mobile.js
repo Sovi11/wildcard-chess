@@ -52,13 +52,13 @@ const probe = () => {
       check(dev + ' · ' + label + ': tap targets', !p.small.length, p.small.slice(0, 6));
     };
 
-    // first visit: straight onto a board
+    // first visit: the home screen, with the newcomer card
     await page.goto(BASE + '/?mob=' + Date.now());
     await page.waitForTimeout(1200);
     await screen('first visit intro');
     // Try it: the starter puzzle, a mate in 1 by a board move, then the offer of a game
     const st = await page.evaluate(async () => {
-      document.getElementById('tutTry').click();
+      document.getElementById('hnTry').click();
       for (let i = 0; i < 40 && !(puzzleMode && starterOn); i++) await new Promise((r) => setTimeout(r, 150));
       const before = { id: WCPUZZLE.current() && WCPUZZLE.current().id, msg: document.getElementById('pzMsg').textContent, box: document.getElementById('pzDaily').hidden };
       const a = WCPUZZLE.expected(); WCPUZZLE.playReply(a); done(a);

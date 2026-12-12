@@ -17,13 +17,13 @@ const BASE = process.argv[2] || 'http://localhost:5180';
 
   await page.goto(BASE + '/?smoke=' + Date.now());
   await page.waitForTimeout(3500);                         // past cloud boot: nothing may come back
-  const first = await page.evaluate(() => ({ coach: !document.getElementById('coach').hidden, text: document.getElementById('coachText').textContent.slice(0, 40), bot: botEnabled(), botSide: botSide(), clock: clockActive(), rated: ratedGame, turn: game.turn }));
-  // the intro card plays the board move over the board; "Play a game" leaves the visitor on that board
-  const intro = await page.evaluate(() => { const t = document.getElementById('tutorial'); return { on: !!t && t.classList.contains('show') && t.classList.contains('intro'),
-    anim: !!t && t.querySelectorAll('#tutArt animateTransform').length, title: t ? t.querySelector('#tutTitle').textContent : '', tryBtn: !!t && !!t.querySelector('#tutTry').offsetParent }; });
-  check('first visit opens on the intro card with the board-move animation', intro.on && intro.anim >= 2 && /move the squares/.test(intro.title) && intro.tryBtn, intro);
-  await page.evaluate(() => document.getElementById('tutPlay').click()); await page.waitForTimeout(300);
+  // v126: a first visit lands on the home screen, with the "new here?" card and its board-move animation on top
+  const intro = await page.evaluate(() => { const l = document.getElementById('lobby'), c = document.getElementById('homeNew'); return { home: l.classList.contains('show') && l.classList.contains('newcomer'),
+    anim: c.querySelectorAll('animate').length, title: c.querySelector('.hn-title').textContent, tryBtn: !!document.getElementById('hnTry').offsetParent, intro: document.getElementById('tutorial') ? document.getElementById('tutorial').classList.contains('show') : false }; });
+  check('first visit opens on the home screen with the newcomer card', intro.home && intro.anim >= 2 && /move the squares/.test(intro.title) && intro.tryBtn && !intro.intro, intro);
+  await page.evaluate(() => document.getElementById('hnPlay').click()); await page.waitForTimeout(400);
   check('Play a game leaves a board with no overlay', (await overlays()).length === 0, await overlays());
+  const first = await page.evaluate(() => ({ coach: !document.getElementById('coach').hidden, text: document.getElementById('coachText').textContent.slice(0, 40), bot: botEnabled(), botSide: botSide(), clock: clockActive(), rated: ratedGame, turn: game.turn }));
   check('coach is showing, casual bot as Black, no clock, unrated', first.coach && first.bot && first.botSide === 'black' && !first.clock && !first.rated, first);
 
   const box = await page.locator('#board').boundingBox();
