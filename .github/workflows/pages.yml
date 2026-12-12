@@ -45,7 +45,7 @@ jobs:
         run: |
           node harness/build-daily-page.js
           mkdir _site
-          cp index.html daily.html 404.html privacy.html delete-account.html dashboard.html how-to-play.html notation.html strategy.html puzzles.html daily-chess-puzzle.html chess-variants.html link.html styles.css sw.js manifest.webmanifest robots.txt sitemap.xml llms.txt llms-full.txt favicon.ico CNAME googlef79934c1cde9d5a0.html _site/
+          cp index.html daily.html 404.html privacy.html delete-account.html dashboard.html how-to-play.html notation.html strategy.html puzzles.html about.html 5297b8d5309157cac0d42b5d8c553e3d.txt daily-chess-puzzle.html chess-variants.html link.html styles.css sw.js manifest.webmanifest robots.txt sitemap.xml llms.txt llms-full.txt favicon.ico CNAME googlef79934c1cde9d5a0.html _site/
           cp -r js icons puzzle _site/
           du -sh _site
       - uses: actions/configure-pages@v5
