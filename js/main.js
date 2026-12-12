@@ -1423,6 +1423,8 @@ if (botListEl) botListEl.addEventListener('click', function (e) {
 });
 
 function openLobby() {
+  // home is the base; "back to the board" only means something when a game or puzzle is waiting there
+  lobbyEl.classList.toggle('ingame', !!(puzzleMode || (gameActs.length && !gameOver())));
   renderLobby(); renderLeaderboard(); resetQueueUI(); lobbyEl.classList.add('show'); updateAmbient();
   paintDailyCard(); dailyFetch(); paintArenaCard();
   if (pendingOnboard) { const r = pendingOnboard; pendingOnboard = null; maybeOnboard(r); }
@@ -1450,7 +1452,8 @@ function renderLeaderboard() {
     WCCLOUD.leaderboard(100).then(function (rows) {
       if (!rows || !rows.length) return;            // fall back to what is drawn below
       const humans = rows.map(function (r) {
-        return { name: r.name, elo: r.elo, you: r.name === me.name, human: true };
+        // 'You' is the default name, not an identity: several accounts carry it, and none of them is this player
+        return { name: r.name, elo: r.elo, you: r.name === me.name && me.name !== 'You', human: true };
       });
       const iAmListed = humans.some(function (h) { return h.you; });
       const all = humans

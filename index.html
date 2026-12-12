@@ -34,7 +34,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" /></noscript>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=124" />
+  <link rel="stylesheet" href="styles.css?v=125" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -69,12 +69,22 @@
   </script>
 </head>
 <body class="deco ink">
-  <div id="lobby" class="lobby">
+  <div id="lobby" class="lobby home">
     <div class="lobby-inner">
       <header class="lobby-head">
-        <div>
-          <h2 class="lobby-title">Play</h2>
-        </div>
+        <a class="home-brand" href="/" aria-label="Hollow Chess"><svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+          <!-- a pawn whose base is a tiled floor, one tile lifted out of it -->
+          <circle cx="18" cy="6.6" r="5.4" fill="#0f6a5b"/>
+          <rect x="11" y="11.6" width="14" height="3.2" rx="1.2" fill="#0f6a5b"/>
+          <path d="M13.2 14.6H22.8C23.3 20.5 27.6 24.6 30.6 28.6H5.4C8.4 24.6 12.7 20.5 13.2 14.6Z" fill="#0f6a5b"/>
+          <rect x="3" y="28.4" width="30" height="6.6" rx="1.6" fill="#0f6a5b"/>
+          <rect x="12" y="20.5" width="6" height="6" fill="#f3e8d2"/>
+          <rect x="18" y="20.5" width="6" height="6" fill="#0b3f37"/>
+          <rect x="12" y="26.5" width="6" height="6" fill="#8fd0b6"/>
+          <rect x="18" y="26.5" width="6" height="6" fill="#f3e8d2"/>
+          <rect x="25.5" y="2.5" width="7" height="7" fill="#e5603a" transform="rotate(-12 29 6)"/>
+        </svg><span>Hollow&nbsp;Chess</span></a>
+        <h2 class="lobby-title home-vh">Play</h2>
         <div class="acct-col">
           <button id="authBtn" class="auth-btn">Sign in with Google</button>
           <div id="authState" class="auth-state"></div>
@@ -90,7 +100,12 @@
         </div>
       </header>
 
+      <div class="home-grid">
+      <div class="home-main">
+      <div class="home-hero">
       <div class="queue-box">
+        <div class="home-kicker">Ranked</div>
+        <p class="home-blurb">A rated game against someone near your level. If nobody is around, a bot of your strength steps in.</p>
         <button id="findMatch" class="find-btn">
           <span class="find-title">Find a match</span>
           <span class="find-sub">Rated</span>
@@ -114,6 +129,18 @@
         </div>
       </div>
 
+        <button class="mode-card mode-daily daily-big" data-lobbymode="daily" type="button">
+          <svg id="dailyThumb" class="daily-thumb" viewBox="0 0 8 8" aria-hidden="true"></svg>
+          <span class="daily-body">
+            <span class="mode-name">Daily puzzle <span id="dailyTag" class="lb-tag">today</span></span>
+            <span class="daily-line" id="dailyLine"></span>
+            <span class="daily-streak" id="dailyStreak" hidden></span>
+            <span class="mode-desc" id="dailyDesc">Same puzzle for everyone.</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="lobby-label home-label">Ways to play</div>
       <div class="lobby-modes">
         <button class="mode-card" data-lobbymode="computer" type="button">
           <span class="mode-ico"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 20h6M12 16v4"/></svg></span>
@@ -147,57 +174,56 @@
         </div>
         <button id="cancelRoom" class="ghost-btn room-cancel">Cancel</button>
         </div>
-        <button class="mode-card mode-wide" data-lobbymode="puzzles">
+        <button class="mode-card" data-lobbymode="puzzles">
           <span class="mode-ico"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="13" width="7" height="7" rx="1.2"/><path d="M15 4.5h4.5V9M9 19.5H4.5V15" /></svg></span>
           <span class="mode-name">Puzzles</span>
           <span class="mode-desc">Forced mates where the terrain is the answer. One solution, proved.</span>
         </button>
-        <button class="mode-card mode-wide mode-daily daily-big" data-lobbymode="daily" type="button">
-          <svg id="dailyThumb" class="daily-thumb" viewBox="0 0 8 8" aria-hidden="true"></svg>
-          <span class="daily-body">
-            <span class="mode-name">Daily puzzle <span id="dailyTag" class="lb-tag">today</span></span>
-            <span class="daily-line" id="dailyLine"></span>
-            <span class="daily-streak" id="dailyStreak" hidden></span>
-            <span class="mode-desc" id="dailyDesc">Same puzzle for everyone.</span>
-          </span>
-        </button>
-      </div>
-
-      <details class="pool-peek more-peek">
-        <summary>More ways to play</summary>
-        <div class="lobby-modes more-modes">
         <button class="mode-card" data-lobbymode="hotseat">
           <span class="mode-ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0"/><circle cx="16.5" cy="9" r="2.7"/><path d="M15.8 13.6a5.2 5.2 0 0 1 5.4 5.9"/></svg></span>
           <span class="mode-name">2 players, one screen</span>
           <span class="mode-desc">Offline hotseat. Pass the mouse.</span>
         </button>
-        <button class="mode-card mode-wide mode-arena" data-lobbymode="arena">
+        <button class="mode-card mode-arena" data-lobbymode="arena">
           <span class="mode-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5V7A3 3 0 0 0 7.2 10M17 5.5h2.500V7a3 3 0 0 1-2.700 3M12 14v3.500M8.500 20h7M9.500 17.500h5"/></svg></span>
           <span class="mode-name">Sunday Arena <span id="arenaTag" class="lb-tag">weekly</span></span>
           <span class="mode-desc">One hour of ranked games. Most points wins.</span>
         </button>
-        <button class="mode-card mode-wide" data-lobbymode="link" type="button">
+        <button class="mode-card" data-lobbymode="link" type="button">
           <span class="mode-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg></span>
           <span class="mode-name">Play by link</span>
           <span class="mode-desc">Correspondence: send a link after each move.</span>
         </button>
-        </div>
-      </details>
+        
+      </div>
 
-      <details class="pool-peek lb-peek">
-        <summary>Leaderboard</summary>
-        <div id="leaderboard" class="leaderboard"></div>
-      </details>
+
 
       <details class="pool-peek">
         <summary>Play a bot <span id="poolCount"></span></summary>
         <div id="botList" class="bot-list"></div>
       </details>
 
+      </div>
+      <aside class="home-side">
+        <section class="home-card">
+          <div class="lobby-label">Leaderboard</div>
+          <div id="leaderboard" class="leaderboard"></div>
+        </section>
+        <section class="home-card home-learn">
+          <div class="lobby-label">Learn</div>
+          <a href="how-to-play.html">How to play<span>The one extra rule, in a minute</span></a>
+          <a href="strategy.html">Strategy<span>Islands, holes and the board turn</span></a>
+          <a href="puzzles.html">All puzzles<span>Every position, with its own page</span></a>
+          <a href="chess-variants.html">Chess variants compared<span>Where this one sits</span></a>
+        </section>
+      </aside>
+      </div>
+
       <div class="lobby-foot">
         <button id="openProfile" class="ghost-btn">My profile &amp; past games</button>
         <a id="supportLink" class="ghost-btn support-link" href="#" target="_blank" rel="noopener" style="display:none">♥ Support the game</a>
-        <button id="closeLobby" class="ghost-btn">Close</button>
+        <button id="closeLobby" class="ghost-btn">Go to the board</button>
       </div>
     </div>
   </div>
@@ -708,29 +734,29 @@
     </main>
   </div>
 
-  <script defer src="js/platform.js?v=124"></script>
+  <script defer src="js/platform.js?v=125"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script defer src="js/config.js?v=124"></script>
-  <script defer src="js/stats.js?v=124"></script>
-  <script defer src="js/cloud.js?v=124"></script>
-  <script defer src="js/postgame-feedback.js?v=124"></script>
-  <script defer src="js/engine.js?v=124"></script>
-  <script defer src="js/pieces.js?v=124"></script>
-  <script defer src="js/themes.js?v=124"></script>
-  <script defer src="js/sound.js?v=124"></script>
-  <script defer src="js/tutorial.js?v=124"></script>
-  <script defer src="js/ai.js?v=124"></script>
-  <script defer src="js/ladder.js?v=124"></script>
+  <script defer src="js/config.js?v=125"></script>
+  <script defer src="js/stats.js?v=125"></script>
+  <script defer src="js/cloud.js?v=125"></script>
+  <script defer src="js/postgame-feedback.js?v=125"></script>
+  <script defer src="js/engine.js?v=125"></script>
+  <script defer src="js/pieces.js?v=125"></script>
+  <script defer src="js/themes.js?v=125"></script>
+  <script defer src="js/sound.js?v=125"></script>
+  <script defer src="js/tutorial.js?v=125"></script>
+  <script defer src="js/ai.js?v=125"></script>
+  <script defer src="js/ladder.js?v=125"></script>
   <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script defer src="js/matchmaking.js?v=124"></script>
-  <script defer src="js/net.js?v=124"></script>
-  <script defer src="js/share.js?v=124"></script>
-  <script defer src="js/analysis.js?v=124"></script>
-  <script defer src="js/solver.js?v=124"></script>
-  <script defer src="js/puzzles.js?v=124"></script>
-  <script defer src="js/main.js?v=124"></script>
-  <script defer src="js/ui.js?v=124"></script>
-  <script defer src="js/native.js?v=124"></script>
+  <script defer src="js/matchmaking.js?v=125"></script>
+  <script defer src="js/net.js?v=125"></script>
+  <script defer src="js/share.js?v=125"></script>
+  <script defer src="js/analysis.js?v=125"></script>
+  <script defer src="js/solver.js?v=125"></script>
+  <script defer src="js/puzzles.js?v=125"></script>
+  <script defer src="js/main.js?v=125"></script>
+  <script defer src="js/ui.js?v=125"></script>
+  <script defer src="js/native.js?v=125"></script>
   <script>
     // not inside the phone app: its files are already on the device
     var isApp = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());

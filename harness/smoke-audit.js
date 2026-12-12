@@ -76,10 +76,10 @@ const check = (name, ok, detail) => { results.push({ name, ok, detail }); consol
   const merged = await page.evaluate(() => { const m = WCPUZZLE.mergeProgress({ solved: { p1: { at: 1757000000000, clean: true } } }); return m.solved.p1.at; });
   check('mergeProgress keeps ms timestamps intact', merged === 1757000000000, { merged });
 
-  // --- v80: leaderboard is folded away; a finished game offers Home and Profile ---
+  // --- v125: the leaderboard has its own panel on the home screen (top ten and you); a finished game offers Home and Profile ---
   const v80 = await page.evaluate(() => {
     const lb = document.getElementById('leaderboard');
-    const folded = !!lb.closest('details') && !lb.closest('details').open;
+    const folded = !!lb.closest('.home-card') && !lb.closest('details');
     game.winner = 'white'; game.status = 'checkmate'; sync();
     const shown = ui.banner.classList.contains('show');
     document.getElementById('bannerHomeBtn').click();
@@ -89,7 +89,7 @@ const check = (name, ok, detail) => { results.push({ name, ok, detail }); consol
     const prof = document.getElementById('profile').classList.contains('show');
     return { folded, shown, lobby, prof, wait: HUMAN_WAIT_MS };
   });
-  check('leaderboard folded; game-over Home and Profile buttons work; human wait <= 8s', v80.folded && v80.shown && v80.lobby && v80.prof && v80.wait <= 8000, v80);
+  check('leaderboard in its home panel; game-over Home and Profile buttons work; human wait <= 8s', v80.folded && v80.shown && v80.lobby && v80.prof && v80.wait <= 8000, v80);
 
   await page.close();
 

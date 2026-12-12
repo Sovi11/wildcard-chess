@@ -2557,3 +2557,63 @@ body.deco.ink .act-btn.primary:hover:not(:disabled), body.deco.ink.puzzle-solved
 .pza-day.on { border-color: var(--sunset, var(--accent)); box-shadow: 0 0 0 1px var(--sunset, var(--accent)); }
 .pza-day.locked { background: transparent; border-style: dashed; }
 .pza-day.locked i { opacity: .8; filter: grayscale(1); }
+
+/* ---- v125: a home screen ----
+   The menu used to be a card floating over a blurred board. It is now a page:
+   the site's name at the top, a ranked game and today's puzzle as the two big
+   things to do, every other way to play in a grid, the leaderboard alongside.
+   Same element and ids as before (#lobby), so everything that opens it still does. */
+body.deco.ink #lobby.home { background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; }
+body.deco.ink #lobby.home > .lobby-inner { max-width: 1120px; min-height: 100%; margin: 0 auto; padding: 18px 24px 44px;
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+body.deco.ink #lobby.home .ov-back { margin: 0 0 8px -6px; }
+body.deco.ink #lobby.home:not(.ingame) .ov-back { display: none; }
+body.deco.ink #lobby.home .lobby-head { align-items: center; gap: 16px; margin: 0 0 26px; padding: 0 0 16px; border-bottom: 1px solid var(--rule); }
+#lobby.home .home-brand { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; color: var(--ink); text-decoration: none;
+  font-size: 21px; font-weight: 650; letter-spacing: -.03em; }
+#lobby.home .home-brand svg { width: 30px; height: 30px; flex: none; }
+#lobby.home .home-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#lobby.home .home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+#lobby.home .home-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 28px; }
+body.deco.ink #lobby.home .queue-box { display: flex; flex-direction: column; justify-content: center; gap: 10px; margin: 0; padding: 22px;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 16px; }
+#lobby.home .home-kicker { font-family: var(--mono, monospace); font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+#lobby.home .home-blurb { margin: 0 0 4px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+body.deco.ink #lobby.home .find-btn { width: 100%; }
+body.deco.ink #lobby.home .mode-card.daily-big { display: grid; grid-template-columns: 132px minmax(0, 1fr); grid-template-areas: "thumb body"; column-gap: 16px;
+  align-items: center; min-height: 0; padding: 16px; background: var(--card); border: 1px solid var(--rule); border-radius: 16px; }
+body.deco.ink #lobby.home .mode-card.daily-big:hover { border-color: var(--rule-strong); background: var(--card); }
+body.deco.ink #lobby.home .home-label { margin: 0 0 12px; }
+body.deco.ink #lobby.home .lobby-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 24px; }
+body.deco.ink #lobby.home .lobby-modes > .mode-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 7px;
+  min-height: 116px; padding: 16px; text-align: left; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; }
+body.deco.ink #lobby.home .mode-card::after { content: none; }
+body.deco.ink #lobby.home .lobby-modes > .mode-card:hover { border-color: var(--rule-strong); background: var(--well); transform: translateY(-1px); }
+body.deco.ink #lobby.home .lobby-modes > .mode-card .mode-ico { margin: 0 0 2px; }
+body.deco.ink #lobby.home .lobby-modes > .mode-card .mode-name { font-size: 15.5px; }
+body.deco.ink #lobby.home .lobby-modes > .mode-card .mode-desc { display: block; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+body.deco.ink #lobby.home .lobby-modes > .room-box { grid-column: 1 / -1; }
+body.deco.ink #lobby.home .pool-peek { margin: 0; padding-top: 14px; }
+#lobby.home .home-card { margin: 0 0 16px; padding: 16px; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; }
+body.deco.ink #lobby.home .home-card .leaderboard { background: transparent; border: 0; padding: 0; max-height: none; }
+#lobby.home .home-card .leaderboard .lb-row:nth-child(n+11):not(.you) { display: none; }   /* the top ten, and you */
+#lobby.home .home-learn a { display: block; padding: 10px 0; border-top: 1px solid var(--rule); color: var(--ink); text-decoration: none; font-size: 14.5px; font-weight: 600; }
+#lobby.home .home-learn a:first-of-type { border-top: 0; padding-top: 2px; }
+#lobby.home .home-learn a span { display: block; margin-top: 1px; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+#lobby.home .home-learn a:hover { color: var(--accent-text, var(--ink)); }
+body.deco.ink #lobby.home .lobby-foot { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--rule); }
+@media (max-width: 940px) {
+  #lobby.home .home-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #lobby.home .home-hero { grid-template-columns: minmax(0, 1fr); }
+  body.deco.ink #lobby.home .lobby-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  body.deco.ink #lobby.home > .lobby-inner { padding: 14px 16px 40px; }
+  body.deco.ink #lobby.home .lobby-head { flex-wrap: wrap; margin-bottom: 18px; }
+  #lobby.home .home-brand { font-size: 18px; gap: 8px; } #lobby.home .home-brand svg { width: 26px; height: 26px; }
+  body.deco.ink #lobby.home .acct-col { margin-left: auto; align-items: flex-end; }
+  body.deco.ink #lobby.home .queue-box { padding: 18px; }
+  body.deco.ink #lobby.home .mode-card.daily-big { grid-template-columns: 104px minmax(0, 1fr); column-gap: 14px; padding: 14px; }
+  body.deco.ink #lobby.home .lobby-modes { gap: 10px; }
+  body.deco.ink #lobby.home .lobby-modes > .mode-card { min-height: 104px; padding: 14px; }
+}
