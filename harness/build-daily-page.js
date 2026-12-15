@@ -33,12 +33,29 @@ const TITLE = 'Daily chess puzzle: a new Hollow Chess puzzle every day';
 const DESC = 'Today’s daily chess puzzle, ' + when + ': ' + d.me + ' to play and mate in ' + p.mateIn +
   ' on a board with ' + d.holes + ' squares missing. The same puzzle for everyone, with a clock and a streak.';
 
+// everything on the page that belongs to one day
+function dayHtml(n) {
+  const p = byId(idFor(n)), d = describe(p);
+  return `<figure>${svg(p.id, 50).svg}<figcaption>Daily #${n}: ${cap(d.me)} to move, mate in ${p.mateIn}.</figcaption></figure>
+<ul class="facts"><li>Mate in <b>${p.mateIn}</b></li><li><b>${cap(d.me)}</b> to move</li><li>Puzzle rating <b>${p.rating}</b></li><li><b>${d.pieces}</b> pieces</li><li><b>${d.holes}</b> ${d.holes === 1 ? 'square' : 'squares'} missing</li></ul>
+<a class="cta" href="/#daily">Solve today&rsquo;s puzzle</a>
+
+<h2 id="dp">Today&rsquo;s position</h2>
+<p>White has a ${d.men('white')}. Black has a ${d.men('black')}.</p>
+<p>The board is ${d.shape}. ${d.holeText} Rooks, bishops and queens cannot cross a missing square, a king cannot step into one, and a knight jumps over.</p>
+<p>${d.when}</p>`;
+}
+const label = (n) => { const q = byId(idFor(n)); return 'Daily #' + n + ', ' + fmt(dateOf(n)) + ': ' + q.turn + ' to play, mate in ' + q.mateIn; };
+const dayLi = (n) => { const q = byId(idFor(n)); return '<li>' + (hasPage.has(q.id) ? '<a href="/puzzle/' + q.id + '.html">' + label(n) + '</a>' : label(n)) + '</li>'; };
+// The rebuild that should happen every day is started late by GitHub and is
+// sometimes skipped, so the page carries the next week too and shows the right
+// day by itself. (The whole order is already public in js/puzzle-data.json.)
+const AHEAD = 7, ahead = {};
+for (let n = today; n <= today + AHEAD; n++) if (byId(idFor(n))) ahead[n] = { when: fmt(dateOf(n)), li: dayLi(n), html: n === today ? '' : dayHtml(n) };
+
 const earlier = [];
 for (let n = today - 1; n >= Math.max(1, today - 7); n--) {
-  const q = byId(idFor(n));
-  if (!q) continue;
-  const label = 'Daily #' + n + ', ' + fmt(dateOf(n)) + ': ' + q.turn + ' to play, mate in ' + q.mateIn;
-  earlier.push('<li>' + (hasPage.has(q.id) ? '<a href="/puzzle/' + q.id + '.html">' + label + '</a>' : label) + '</li>');
+  if (byId(idFor(n))) earlier.push(dayLi(n));
 }
 
 const ld = { '@context': 'https://schema.org', '@graph': [
@@ -81,14 +98,9 @@ const html = `<!DOCTYPE html>
 <nav><a class="brand" href="/">Hollow Chess</a><a href="/how-to-play.html">How to play</a><a href="/strategy.html">Strategy</a><a href="/puzzles.html">Puzzles</a><a href="/">Play</a></nav>
 <h1 id="dh">Today&rsquo;s daily chess puzzle</h1>
 <p class="lede" id="dl">One new puzzle every day, the same for everyone, on a chess board with squares missing. This is daily #${today}, for ${when}.</p>
-<figure>${svg(p.id, 50).svg}<figcaption>Daily #${today}: ${cap(d.me)} to move, mate in ${p.mateIn}.</figcaption></figure>
-<ul class="facts"><li>Mate in <b>${p.mateIn}</b></li><li><b>${cap(d.me)}</b> to move</li><li>Puzzle rating <b>${p.rating}</b></li><li><b>${d.pieces}</b> pieces</li><li><b>${d.holes}</b> ${d.holes === 1 ? 'square' : 'squares'} missing</li></ul>
-<a class="cta" href="/#daily">Solve today&rsquo;s puzzle</a>
-
-<h2 id="dp">Today&rsquo;s position</h2>
-<p>White has a ${d.men('white')}. Black has a ${d.men('black')}.</p>
-<p>The board is ${d.shape}. ${d.holeText} Rooks, bishops and queens cannot cross a missing square, a king cannot step into one, and a knight jumps over.</p>
-<p>${d.when}</p>
+<div id="day">
+${dayHtml(today)}
+</div>
 
 <h2>How the daily works</h2>
 <p>The puzzle changes at midnight UTC. A clock starts when you open it and stops when you deliver mate, and you see how many people solved it today and how your time compares. Your first solve of the day is the one that counts.</p>
@@ -110,14 +122,22 @@ ${earlier.length ? '<h2>The last week</h2>\n<ul class="days">\n' + earlier.join(
 <footer>Hollow Chess is a chess variant that runs in your browser. <a href="/">Play it now</a> · <a href="/how-to-play.html">How to play</a> · <a href="/strategy.html">Strategy</a> · <a href="/puzzles.html">Puzzles</a> · <a href="/chess-variants.html">Chess variants compared</a> · <a href="/privacy.html">Privacy</a></footer>
 </div>
 <script>
-// GitHub runs the daily rebuild late, sometimes by hours. Until it lands, do not
-// call yesterday's position "today's": say which day it was and point at the new one.
+// Show the day it really is, even if the daily rebuild has not run.
 (function () {
+  var built = ${today}, days = ${JSON.stringify(ahead).replace(/</g, '\\u003c')};
   var now = Math.floor((Date.now() - Date.UTC(2026, 10, 21)) / 86400000) + 1;
-  if (now === ${today}) return;
-  document.getElementById('dh').textContent = 'Daily chess puzzle #${today}';
-  document.getElementById('dl').textContent = 'This was the daily puzzle for ${when}. A new one is out: one puzzle every day, the same for everyone, on a chess board with squares missing.';
-  document.getElementById('dp').textContent = 'The position for ${when}';
+  if (now === built) return;
+  var $ = function (id) { return document.getElementById(id); };
+  if (days[now]) {
+    $('day').innerHTML = days[now].html;
+    $('dl').textContent = 'One new puzzle every day, the same for everyone, on a chess board with squares missing. This is daily #' + now + ', for ' + days[now].when + '.';
+    var ul = document.querySelector('ul.days');
+    for (var n = built; ul && n < now; n++) { ul.insertAdjacentHTML('afterbegin', days[n].li); if (ul.children.length > 7) ul.removeChild(ul.lastElementChild); }
+    return;
+  }
+  $('dh').textContent = 'Daily chess puzzle #' + built;
+  $('dl').textContent = 'This was the daily puzzle for ${when}. A new one is out: one puzzle every day, the same for everyone, on a chess board with squares missing.';
+  $('dp').textContent = 'The position for ${when}';
 })();
 </script>
 </body>
