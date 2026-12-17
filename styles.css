@@ -2484,7 +2484,7 @@ body.puzzle-solved #pzNext { background: var(--sunset, var(--accent)); color: va
 .pz-board:empty { display: none; }
 .pzb-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .pzb-label { font-family: var(--mono, monospace); font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
-.pzb-more { font: inherit; font-size: 12px; color: var(--ink); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 0; }
+.pzb-more { font: inherit; font-size: 12px; color: var(--ink); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 0; min-height: 32px; }
 .pzb-list { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; }
 .pzb-row { display: grid; grid-template-columns: 30px 1fr 52px 50px; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .pzb-row:nth-child(2) .pzb-rk { color: var(--sunset, var(--accent)); font-weight: 700; }
@@ -2632,4 +2632,22 @@ body.deco.ink #lobby.home .hn-try { width: auto; padding: 12px 26px; }
   #lobby.home .hn-art { max-width: 260px; margin: 0 auto; }
   body.deco.ink #lobby.home .hn-try { width: 100%; }
   #lobby.home .hn-title { font-size: 21px; }
+}
+
+/* ---- v127: on a phone, what to do comes before how you are doing ----
+   The rating card sat between the board and the instructions, so on a phone the
+   hints, and the "Play a game" button after the first puzzle, were below the
+   fold. The card now follows them, and a newcomer's unrated puzzle (the first
+   visit's, or one from a short) does not show it at all. */
+body.puzzle-mode.pz-intro .pz-hero, body.puzzle-mode.pz-intro .pz-strip { display: none; }
+/* solved: one thing to do next, not three */
+body.puzzle-mode.pz-intro.puzzle-solved .pz-actions { display: none; }
+@media (max-width: 900px) {
+  body.puzzle-mode #puzzlePanel { display: flex; flex-direction: column; }
+  body.puzzle-mode #puzzlePanel > * { order: 3; }
+  body.puzzle-mode #puzzlePanel > .pz-head { order: 0; }
+  body.puzzle-mode #puzzlePanel > .pz-goal, body.puzzle-mode #puzzlePanel > .pz-msg, body.puzzle-mode.puzzle-solved #puzzlePanel > .pz-daily { order: 1; }
+  body.puzzle-mode #puzzlePanel > .pz-actions { order: 2; }
+  body.puzzle-mode.pz-intro #puzzlePanel > .pz-msg, body.puzzle-mode.pz-intro #puzzlePanel > .pz-daily { order: -1; }
+  body.puzzle-mode.pz-intro #puzzlePanel > .pz-msg { margin-top: 0; font-size: 14.5px; min-height: 0; }
 }

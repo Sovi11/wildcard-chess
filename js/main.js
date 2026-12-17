@@ -3971,6 +3971,7 @@ function paintPuzzle() {
     if (!pzGateSeen) { pzGateSeen = true; WCSTATS.track('signup_prompt', { where: 'puzzle', rating: st.rating, n: ratedN }); }
   }
   document.body.classList.toggle('puzzle-solved', !!st.finished);
+  document.body.classList.toggle('pz-intro', !!(starterOn || shortOn));   // a newcomer's puzzle: no rating furniture, see styles.css
   pzEl.hint.disabled = !!st.finished;
   paintHero(st);
   paintGate(st);
