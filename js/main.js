@@ -872,6 +872,7 @@ function gtScreen() {
   if (window.scrollY > (boardEl.getBoundingClientRect().height * 0.6)) return 'scrolled';
   return 'board';
 }
+function gtActs() { try { return onlineActive ? undefined : (encodeActs(gameActs.slice(0, 120)) || undefined); } catch (e) { return undefined; } }
 function gtSnapshot(how) {
   const me = localColor();
   return {
@@ -879,6 +880,9 @@ function gtSnapshot(how) {
     plies: game.history.length, mine: gt.mine,
     boardMoves: gameActs.filter(function (a) { return a && a.kind !== 'm'; }).length,
     secs: Math.round((Date.now() - gt.t0) / 1000),
+    // the moves themselves (first 120 plies), so an abandoned game can be replayed
+    // to see what the player was looking at; anonymous, like the rest of this
+    acts: gtActs(),
     myTurn: game.turn === me && !aiThinking,
     botThinking: !!aiThinking,
     boardTurn: !!(game.canWildcard && game.canWildcard()),
@@ -5161,6 +5165,7 @@ function sync() {
         reason: game.endReason || game.status,
         plies: game.history.length,
         boardMoves: gameActs.filter(function (a) { return a && a.kind !== 'm'; }).length,
+        acts: gtActs(),
         vsBot: !!activeBot,
         opponent: activeBot ? activeBot.id : 'human',
         rated: !!ratedGame,
