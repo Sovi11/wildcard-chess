@@ -93,9 +93,23 @@ function render() {
   // squares (1.01:1 contrast). Drawing the hole separates the two: the frame
   // stays quiet, the hole gets to look like a pit on every theme.
   const hb = B.bounds();
+  // Only a gap the board closes around is a hole. Empty space that reaches the
+  // edge of the picture is just outside: when one square was carried to a new
+  // rank, the rest of that rank used to be drawn as seven hatched "holes".
+  const outside = new Set(), queue = [];
+  const seed = function (c, r) { const k = c + ',' + r; if (!B.hasCell(c, r) && !outside.has(k)) { outside.add(k); queue.push([c, r]); } };
+  for (let c = hb.minC; c <= hb.maxC; c++) { seed(c, hb.minR); seed(c, hb.maxR); }
+  for (let r = hb.minR; r <= hb.maxR; r++) { seed(hb.minC, r); seed(hb.maxC, r); }
+  while (queue.length) {
+    const q = queue.pop();
+    for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const c = q[0] + d[0], r = q[1] + d[1];
+      if (c >= hb.minC && c <= hb.maxC && r >= hb.minR && r <= hb.maxR) seed(c, r);
+    }
+  }
   for (let c = hb.minC; c <= hb.maxC; c++) {
     for (let r = hb.minR; r <= hb.maxR; r++) {
-      if (B.hasCell(c, r)) continue;
+      if (B.hasCell(c, r) || outside.has(c + ',' + r)) continue;
       svg += `<rect x="${X(c)}" y="${Y(r)}" width="1" height="1" class="hole"/>`;
       // Hatching is the one mark no square carries: a flat dark fill was being
       // read as a dark square (players said so), whatever its exact tone.
@@ -1048,6 +1062,20 @@ function refreshBotUI() {
   }
 }
 
+// A newcomer's first game: on its first board turn (Black's first move) the bot
+// moves a square. Left alone the weak bots never touch the board in the opening,
+// so the game looked like ordinary chess for the first minute, which is when
+// most first games were abandoned. One square, picked by a short search that is
+// told to prefer a board move unless it costs real material.
+function firstGameShowcase() {
+  try {
+    if (!firstGame || activeBot || game.history.length !== 1 || !game.canWildcard()) return null;
+    const w = Object.assign({}, WCAI.DEFAULT_WEIGHTS, { kindBias: { mc: 400 } });
+    const res = WCAI.Pos.fromGame(game, w).search({ depth: 2, K: 8, movetime: 400, jitter: 0, seed: 7 });
+    const gm = res && res.move ? WCAI.moveToGame(res.move) : null;
+    return gm && gm.kind === 'mc' ? gm : null;
+  } catch (e) { return null; }
+}
 function maybeAI() {
   if (puzzleMode) return;              // a puzzle has a scripted opponent, not a bot
   if (!botEnabled() || aiThinking || gameOver()) return;
@@ -1082,7 +1110,7 @@ function maybeAI() {
       const res = persona
         ? WCAI.chooseMoveFor(pos, persona)
         : WCAI.chooseMove(pos, lv.id);
-      gmBot = WCAI.moveToGame(res.move);
+      gmBot = firstGameShowcase() || WCAI.moveToGame(res.move);
     } catch (e) { gmBot = null; }
     // The pause is for feel, not strength. On a clock it must never be what
     // loses the game: it shrinks to a small slice of the time left (a 1+0 game
@@ -5277,9 +5305,12 @@ function startFirstGame(again) {
   if (!again) WCSTATS.track('enter', { as: 'guest', door: 'play_first' });
   if (oppModeEl) oppModeEl.value = 'bot';
   if (botSideEl) botSideEl.value = 'black';
-  // Casual, not Beginner: players were beating the first bot five games in six,
-  // and a walkover gives nobody a reason to play again. "Harder bot" goes up from here.
-  if (botLevelEl) botLevelEl.value = '2';
+  // Beginner again (v129). It was raised to Casual because players who FINISHED
+  // were winning five games in six, but most first games were never finished:
+  // replayed, the abandoned ones are newcomers losing a piece or a queen to the
+  // Casual bot inside ten moves and leaving. The first game should be winnable;
+  // "Harder bot" on the result banner goes up from here.
+  if (botLevelEl) botLevelEl.value = '1';
   activeBot = null; ratedGame = false; onlineActive = false; myColor = null;
   gameStarted({ mode: 'first', opponent: 'bot', signedIn: false });
   resetGameState();
@@ -5298,6 +5329,8 @@ function paintCoach() {
     t.innerHTML = '<b>Board turn.</b> Tap an empty square, then a dashed spot. Or just move a piece.';
   } else if (!game.history.length) {
     t.innerHTML = '<b>You are White.</b> Every third turn you can move a square instead of a piece.';
+  } else if (game.history.length === 2 && game.lastAction && game.lastAction.kind === 'movecell') {
+    t.innerHTML = '<b>Black just moved a square.</b> It left a hole: rooks, bishops, queens and pawns cannot cross it. You can do the same on move 3.';
   } else {
     // White's board turns are moves 3, 6, 9, ...
     const upcoming = Math.ceil(game.history.length / 2) + 1;

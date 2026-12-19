@@ -24,7 +24,7 @@ const BASE = process.argv[2] || 'http://localhost:5180';
   await page.evaluate(() => document.getElementById('hnPlay').click()); await page.waitForTimeout(400);
   check('Play a game leaves a board with no overlay', (await overlays()).length === 0, await overlays());
   const first = await page.evaluate(() => ({ coach: !document.getElementById('coach').hidden, text: document.getElementById('coachText').textContent.slice(0, 40), bot: botEnabled(), botSide: botSide(), clock: clockActive(), rated: ratedGame, turn: game.turn }));
-  check('coach is showing, casual bot as Black, no clock, unrated', first.coach && first.bot && first.botSide === 'black' && !first.clock && !first.rated, first);
+  check('coach is showing, beginner bot as Black, no clock, unrated', first.coach && first.bot && first.botSide === 'black' && !first.clock && !first.rated, first);
 
   const box = await page.locator('#board').boundingBox();
   const sq = (c, r) => ({ x: box.x + (c + 0.5) / 8 * box.width, y: box.y + (7 - r + 0.5) / 8 * box.height });

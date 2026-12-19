@@ -2651,3 +2651,6 @@ body.puzzle-mode.pz-intro.puzzle-solved .pz-actions { display: none; }
   body.puzzle-mode.pz-intro #puzzlePanel > .pz-msg, body.puzzle-mode.pz-intro #puzzlePanel > .pz-daily { order: -1; }
   body.puzzle-mode.pz-intro #puzzlePanel > .pz-msg { margin-top: 0; font-size: 14.5px; min-height: 0; }
 }
+
+/* ---- v129: the bottom bar is solid, so the page's footer text no longer shows through it ---- */
+@media (max-width: 880px) { body.deco.ink .action-bar { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }

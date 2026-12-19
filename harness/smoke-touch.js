@@ -59,7 +59,7 @@ async function intoBotGame(page) {
   // 2. premove by dragging while the bot thinks
   await dragTo(await at(page, 6, 0), await at(page, 5, 2));
   s = await state(page);
-  check('a drag on the bot\'s turn queues a premove and marks both squares', !!s.premove && s.premove.from.c === 6 && s.premove.to.c === 5 && s.marks === 2 && s.plies === 1, s);
+  check('a drag on the bot\'s turn queues a premove and marks both squares', !!s.premove && s.premove.from.c === 6 && s.premove.to.c === 5 && s.marks === 2 && (s.plies === 1 || s.plies === 2), s);   // the bot may already have replied; the premove then plays on the next tick
   await page.waitForFunction(() => game.history.length >= 3, null, { timeout: 25000 }).catch(() => {});
   s = await state(page);
   check('the premove is played as soon as the bot has moved', s.plies >= 3 && (await pieceAt(page, 5, 2)) === 'white knight' && !s.premove && s.marks === 0, s);

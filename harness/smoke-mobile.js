@@ -70,7 +70,7 @@ const probe = () => {
     await screen('starter solved');
     await page.evaluate(() => document.getElementById('pzsPlay').click()); await page.waitForTimeout(400);
     const fg = await page.evaluate(() => ({ pz: puzzleMode, first: firstGame, lvl: botLevelEl.value, coach: !document.getElementById('coach').hidden }));
-    check(dev + ' · Play a game starts the first game against the Casual bot', !fg.pz && fg.first && fg.lvl === '2' && fg.coach, fg);
+    check(dev + ' · Play a game starts the first game against the Beginner bot', !fg.pz && fg.first && fg.lvl === '1' && fg.coach, fg);
     await screen('first visit');
     // the tour: every slide's picture and buttons are on screen without scrolling
     await page.evaluate(() => document.getElementById('coachTour').click());
