@@ -58,6 +58,10 @@ const mod2 = (n) => ((n % 2) + 2) % 2;
 // this — the rules, the clock and the opponent all still run off `game`.
 let browsePly = null;               // null = live; otherwise plies replayed
 let browseGame = null;
+// A board for replaying moves that were already played. The frame (engine.js
+// inFrame) arrived in v130; a game from before it may carry a square further
+// out, and it must still play back to the end.
+function replayBoard() { const g = new Game(); g.rules = Object.assign({}, g.rules, { frame: 99 }); return g; }
 const shown = () => browseGame || game;
 
 // The frame margin, in squares. Drawing and click-reading MUST share it: v67
@@ -465,6 +469,7 @@ function onSquare(c, r) {
       // nothing legal to do with this one: say so instead of lifting it into a dead end
       ui.hint.textContent = inCheck
         ? 'You are in check, and moving that square does not stop it. Move a piece, or try a square on the line of the check.'
+        : game.splitsBoard(keyJS(c, r)) ? 'That square holds the board together. Lifting it would split the board in two, and that is not allowed.'
         : 'That square cannot move right now: every spot for it would leave your king in check.';
       render();
       return;
@@ -695,7 +700,7 @@ function browseTo(n) {
     browsePly = null; browseGame = null;
   } else {
     browsePly = Math.max(0, Math.min(total, n));
-    const g = new Game();
+    const g = replayBoard();
     for (let i = 0; i < browsePly; i++) if (!WCAI.applyToGame(g, gameActs[i])) break;
     browseGame = g;
   }
@@ -3186,7 +3191,7 @@ function openReview(acts, title, expectedPlies) {
   // Instant walkthrough: replay without analysis to get the move list. If an
   // action refuses to apply the replay stops — but it says so, rather than
   // presenting a two-move review as though that were the whole game.
-  const g0 = new Game();
+  const g0 = replayBoard();
   let replayed = 0;
   for (let i = 0; i < revActs.length; i++) {
     if (!WCAI.applyToGame(g0, revActs[i])) break;
@@ -3205,7 +3210,7 @@ function openReview(acts, title, expectedPlies) {
   showReview();
 
   // Stream the deep pass one ply at a time so the page never freezes.
-  const g = new Game();
+  const g = replayBoard();
   let prevStm = null, prevBest = null, i = 0;
   // the engine's pick for the position on the board, in words, before the game moves on
   const noteBest = function (best) {
@@ -3340,7 +3345,7 @@ function revNextMistake() {
 }
 function revSeek(n) {
   revPos = Math.max(0, Math.min(revActs.length, n));
-  const g = new Game();
+  const g = replayBoard();
   for (let i = 0; i < revPos; i++) {
     if (!WCAI.applyToGame(g, revActs[i])) break;
   }
@@ -4316,7 +4321,90 @@ function paintDailyCard() {
   desc.textContent = rec && rec.ms ? 'Solved in ' + fmtDur(rec.ms) + (crowd ? ' · ' + crowd : '') + ' · next in ' + dailyNextIn()
     : 'Same puzzle for everyone' + (crowd ? ' · ' + crowd : '. Be the first today.');
 }
+// What a solved daily shows: your time, the streak, how everyone did, what next.
+// Drawn in the puzzle panel right after the solve, and in the "solved" sheet
+// that opens from then on in place of the puzzle.
+function dailyDoneHtml(d, rec, st) {
+    const streak = dailyStreak(d);
+    let h = '<div class="pzd-clock done">' + fmtDur(rec.ms) + '</div>' +
+        '<div class="pzd-line"><b>' + (rec.clean ? 'Solved first try' : 'Solved') + '</b></div>';
+    const nb = nextStreakBadge(streak);
+    h += '<div class="pzd-streak"><span class="pzd-flame">\ud83d\udd25</span><span class="pzd-sn">' + streak + '</span>' +
+         '<span class="pzd-st">day streak' + (nb ? '<small>' + (nb.n - streak) + ' more ' + (nb.n - streak === 1 ? 'day' : 'days') + ' to the ' + nb.n + '-day badge</small>' : '') + '</span></div>';
+    const sr = srState();
+    h += sr
+      ? '<div class="pzd-line pzd-sr">Reminder on: ' + (sr.push && sr.email && STREAK_MAIL ? 'a notification and an email' : sr.push ? 'a notification' : 'an email') +
+        ' the evening your streak is about to end. <button type="button" class="arena-off" id="pzdSrOff">Turn off reminders</button></div>'
+      : '<button type="button" class="act-btn pzd-remind" id="pzdSr"' + (srBusy ? ' disabled' : '') + '>' + (srBusy ? 'Turning on…' : 'Remind me before my streak ends') + '</button>' +
+        (srMsg ? '<div class="pzd-line">' + esc(srMsg) + '</div>' : '');
+    if (st && st.solved) {
+      const bits = [people(st.solved) + ' solved it today'];
+      if (st.solved > 1) bits.push(Math.round(100 * st.clean / st.solved) + '% first try');
+      if (st.solved > 2 && st.median_ms) bits.push('typical time ' + fmtDur(st.median_ms));
+      h += '<div class="pzd-line">' + bits.join(' · ') + '</div>';
+      if (st.you && st.solved > 1) h += '<div class="pzd-line">You were <b>' + ordinal(st.you.rank) + '</b> fastest of ' + st.solved + '.</div>';
+      h += dailyDistHtml(st, rec);
+    }
+    h += '<div class="pzd-btns"><button class="act-btn primary" id="pzdShare" type="button">Share result</button>' +
+         '<button class="act-btn" id="pzdMore" type="button">More puzzles</button></div>' +
+         '<div class="pzd-line pzd-next">Next daily in ' + dailyNextIn() + '</div>' +
+         // sister site: tracks this daily next to Wordle, Connections and others with friends (counted there by utm_source)
+         '<a class="pzd-mc" href="https://mindclub.in/hollowchess/?utm_source=hollowchess" target="_blank" rel="noopener">' +
+         'Play Wordle or Connections too? Compare all your daily puzzles with friends on Mindclub \u2192</a>' + archiveHtml();
+    if (isGuest()) h += '<button type="button" class="pzd-gate" data-gate="streak">' +
+      (streak > 1 ? 'Sign in to keep your ' + streak + '-day streak on every device' : 'Sign in to keep your streak on every device') + '</button>';
+    // the moment someone has just enjoyed a puzzle is the moment to ask
+    const ack = arenaClock(), awhen = ack.live ? 'is live now.' : 'is in ' + arenaLeft(ack.starts - Date.now()) + '.';
+    h += '<div class="pzd-line pzd-arena">Sunday Arena ' + awhen + (arenaReg() ? ' Your reminder is on.' : '') + '</div>' +
+      (arenaReg() ? '' : '<button type="button" class="act-btn pzd-remind" id="pzdRemind">Remind me 1 hour before</button>');
+    return h;
+}
+// How today went for everyone: solve times and number of tries, as two small bar
+// charts with your own bar marked. No names: most solvers are guests, and a list
+// of "Guest, Guest, Guest" said nothing.
+function dailyDistHtml(st, rec) {
+  if (!st || !st.times || !st.tries || !st.solved) return '';
+  const TIME = ['under 15s', '15\u201330s', '30\u201360s', '1\u20132 min', '2\u20135 min', 'over 5 min'], EDGE = [15000, 30000, 60000, 120000, 300000];
+  const TRY = ['1st try', '2 tries', '3 tries', '4 or more'];
+  let mineT = -1, mineY = -1;
+  if (rec && rec.ms) { mineT = EDGE.findIndex(function (e) { return rec.ms < e; }); if (mineT < 0) mineT = 5; mineY = Math.min(4, rec.tries || (rec.clean ? 1 : 2)) - 1; }
+  const chart = function (title, labels, counts, mine) {
+    const max = Math.max.apply(null, counts.concat([1]));
+    return '<div class="pzd-dist"><div class="pz-sess-label">' + title + '</div>' + labels.map(function (l, i) {
+      const n = counts[i] || 0;
+      return '<div class="pzd-bar' + (i === mine ? ' you' : '') + '"><span class="pzd-bl">' + l + '</span>' +
+        '<span class="pzd-bt"><i style="width:' + Math.max(n ? 4 : 0, Math.round(100 * n / max)) + '%"></i></span>' +
+        '<span class="pzd-bn">' + n + (i === mine ? ' \u00b7 you' : '') + '</span></div>';
+    }).join('') + '</div>';
+  };
+  return chart('Time to solve', TIME, st.times, mineT) + chart('Tries', TRY, st.tries, mineY);
+}
+// ---- the solved sheet ---------------------------------------------------------
+// Once today's puzzle is solved it is not opened again: the card, the link and
+// every button that led to it lead here instead.
+const dailySheetEl = document.getElementById('dailySheet');
+function dailyDoneToday() { const r = dailyRead().days[dailyNo()]; return !!(r && r.ms); }
+function paintDailySheet() {
+  if (!dailySheetEl || !dailySheetEl.classList.contains('show')) return;
+  const d = dailyRead(), no = dailyNo(), rec = d.days[no] || {};
+  document.getElementById('dailySheetTitle').textContent = 'Daily #' + no + ' \u00b7 solved';
+  document.getElementById('dailySheetBody').innerHTML = rec.ms ? dailyDoneHtml(d, rec, dailyToday()) : '';
+}
+function openDailyDone() {
+  if (!dailySheetEl) return;
+  dailyDay = dailyNo();
+  if (!puzzleMode && !(gameActs.length && !gameOver()) && !lobbyEl.classList.contains('show')) openLobby();
+  dailySheetEl.classList.add('show');
+  WCSTATS.track('daily_cta', { from: 'solved' });
+  paintDailySheet(); dailyFetch(true);
+}
+function closeDailySheet() { if (dailySheetEl) dailySheetEl.classList.remove('show'); }
+if (dailySheetEl) {
+  dailySheetEl.addEventListener('click', function (e) { if (e.target === dailySheetEl) closeDailySheet(); });
+  bindClick('dailySheetClose', closeDailySheet);
+}
 function paintDaily() {
+  paintDailySheet();
   if (!pzDailyEl) return;
   if (starterOn) {
     const sst = WCPUZZLE.state();
@@ -4351,45 +4439,13 @@ function paintDaily() {
     h = '<div class="pzd-clock" id="pzdClock">' + fmtDur(Date.now() - (rec.start || Date.now())) + '</div>' +
         '<div class="pzd-line">' + (st && st.solved ? people(st.solved) + ' solved it today.' : 'Nobody has solved it yet today.') + '</div>';
   } else {
-    const streak = dailyStreak(d);
-    h = '<div class="pzd-clock done">' + fmtDur(rec.ms) + '</div>' +
-        '<div class="pzd-line"><b>' + (rec.clean ? 'Solved first try' : 'Solved') + '</b></div>';
-    const nb = nextStreakBadge(streak);
-    h += '<div class="pzd-streak"><span class="pzd-flame">\ud83d\udd25</span><span class="pzd-sn">' + streak + '</span>' +
-         '<span class="pzd-st">day streak' + (nb ? '<small>' + (nb.n - streak) + ' more ' + (nb.n - streak === 1 ? 'day' : 'days') + ' to the ' + nb.n + '-day badge</small>' : '') + '</span></div>';
-    const sr = srState();
-    h += sr
-      ? '<div class="pzd-line pzd-sr">Reminder on: ' + (sr.push && sr.email && STREAK_MAIL ? 'a notification and an email' : sr.push ? 'a notification' : 'an email') +
-        ' the evening your streak is about to end. <button type="button" class="arena-off" id="pzdSrOff">Turn off reminders</button></div>'
-      : '<button type="button" class="act-btn pzd-remind" id="pzdSr"' + (srBusy ? ' disabled' : '') + '>' + (srBusy ? 'Turning on…' : 'Remind me before my streak ends') + '</button>' +
-        (srMsg ? '<div class="pzd-line">' + esc(srMsg) + '</div>' : '');
-    if (st && st.solved) {
-      const bits = [people(st.solved) + ' solved it today'];
-      if (st.solved > 1) bits.push(Math.round(100 * st.clean / st.solved) + '% first try');
-      if (st.solved > 2 && st.median_ms) bits.push('typical time ' + fmtDur(st.median_ms));
-      h += '<div class="pzd-line">' + bits.join(' · ') + '</div>';
-      if (st.you && st.solved > 1) h += '<div class="pzd-line">You were <b>' + ordinal(st.you.rank) + '</b> fastest of ' + st.solved + '.</div>';
-      if (st.fastest && st.fastest.length > 1) h += '<div class="pzd-fast"><div class="pz-sess-label">Fastest first-try solves</div>' +
-        st.fastest.map(function (f, i) { return '<div class="pzd-row"><span>' + (i + 1) + '. ' + esc(f.name) + '</span><span>' + fmtDur(f.ms) + '</span></div>'; }).join('') + '</div>';
-    }
-    h += '<div class="pzd-btns"><button class="act-btn primary" id="pzdShare" type="button">Share result</button>' +
-         '<button class="act-btn" id="pzdMore" type="button">More puzzles</button></div>' +
-         '<div class="pzd-line pzd-next">Next daily in ' + dailyNextIn() + '</div>' +
-         // sister site: tracks this daily next to Wordle, Connections and others with friends (counted there by utm_source)
-         '<a class="pzd-mc" href="https://mindclub.in/hollowchess/?utm_source=hollowchess" target="_blank" rel="noopener">' +
-         'Play Wordle or Connections too? Compare all your daily puzzles with friends on Mindclub \u2192</a>' + archiveHtml();
-    if (isGuest()) h += '<button type="button" class="pzd-gate" data-gate="streak">' +
-      (streak > 1 ? 'Sign in to keep your ' + streak + '-day streak on every device' : 'Sign in to keep your streak on every device') + '</button>';
-    // the moment someone has just enjoyed a puzzle is the moment to ask
-    const ack = arenaClock(), awhen = ack.live ? 'is live now.' : 'is in ' + arenaLeft(ack.starts - Date.now()) + '.';
-    h += '<div class="pzd-line pzd-arena">Sunday Arena ' + awhen + (arenaReg() ? ' Your reminder is on.' : '') + '</div>' +
-      (arenaReg() ? '' : '<button type="button" class="act-btn pzd-remind" id="pzdRemind">Remind me 1 hour before</button>');
+    h = dailyDoneHtml(d, rec, st);
   }
   pzDailyEl.innerHTML = h;
   pzDailyEl.hidden = false;
 }
 function ordinal(n) { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
-if (pzDailyEl) pzDailyEl.addEventListener('click', function (e) {
+function dailyPanelClick(e) {
   if (e.target.closest('#pzsPlay')) { WCSTATS.track('intro', { a: 'game' }); startFirstGame(true); }
   else if (e.target.closest('#pzsDaily')) openDaily();
   else if (e.target.closest('#pzdToday')) { WCSTATS.track('daily_cta', { from: 'puzzles' }); openDaily(); }
@@ -4400,7 +4456,9 @@ if (pzDailyEl) pzDailyEl.addEventListener('click', function (e) {
   else if (e.target.closest('#pzdMore')) loadNextPuzzle();
   else if (e.target.closest('#pzdNextPast')) openPastDaily(nextPastDay());
   else if (e.target.closest('[data-past]')) openPastDaily(+e.target.closest('[data-past]').dataset.past);
-});
+}
+if (pzDailyEl) pzDailyEl.addEventListener('click', dailyPanelClick);
+{ const b = document.getElementById('dailySheetBody'); if (b) b.addEventListener('click', function (e) { if (e.target.closest('#pzdMore')) { closeDailySheet(); if (!puzzleMode) { if (leaveLiveGame()) startPuzzles(); return; } } if (e.target.closest('#pzdNextPast, [data-past]') && !isGuest()) closeDailySheet(); dailyPanelClick(e); }); }
 // ---- earlier dailies ----------------------------------------------------------
 // Today's puzzle is free for everyone. Every day before it is kept, and playing
 // those is what an account is for: a guest who taps one is asked to sign in, and
@@ -4473,6 +4531,11 @@ function pastSolved(clean) {
 async function openDaily() {
   closeWelcome();
   try { localStorage.setItem(FIRSTKEY, '1'); } catch (e) {}     // arriving for the daily is not a "first game" visit
+  if (dailyDoneToday()) {                                        // solved: say so, do not put it back on the board
+    if (dailyFromHash()) history.replaceState(null, '', location.pathname + location.search);
+    openDailyDone();
+    return;
+  }
   await startPuzzles();
   if (dailyFromHash()) history.replaceState(null, '', location.pathname + location.search);
   if (!puzzleMode) return;
@@ -4483,8 +4546,7 @@ async function openDaily() {
   const d = dailyRead(), rec = d.days[no] || (d.days[no] = {});
   if (!rec.start) { rec.start = Date.now(); dailyWrite(d); }
   const p = WCPUZZLE.current();
-  pzSay(rec.ms ? 'You solved today’s already. Play it again if you like; your first time stands.'
-    : 'Today’s puzzle, the same for everyone. ' + (p && p.mateIn === 1 ? 'Find the mate.' : 'Find the forced mate.') +
+  pzSay('Today’s puzzle, the same for everyone. ' + (p && p.mateIn === 1 ? 'Find the mate.' : 'Find the forced mate.') +
       (game.canWildcard() ? ' You may move a square of the board this turn.' : ''));
   if (!rec.ms) {
     WCSTATS.track('daily_start', { day: no });
@@ -4499,7 +4561,7 @@ async function openDaily() {
 function dailySolved(clean) {
   const d = dailyRead(), rec = d.days[dailyDay] || (d.days[dailyDay] = { start: Date.now() });
   if (rec.ms) return;                               // a replay; the first solve stands
-  rec.ms = Math.max(1000, Date.now() - rec.start); rec.clean = !!clean;
+  rec.ms = Math.max(1000, Date.now() - rec.start); rec.clean = !!clean; rec.tries = (rec.miss | 0) + 1;
   Object.keys(d.days).forEach(function (k) { if (+k < dailyDay - 400) delete d.days[k]; });
   dailyWrite(d);
   badgeCheck();
@@ -4507,7 +4569,7 @@ function dailySolved(clean) {
   WCSTATS.track('daily_solved', { day: dailyDay, clean: !!clean, s: Math.round(rec.ms / 1000) });
   // a solve on a developer's machine must not land in the real count
   const dev = !(window.HC && HC.native) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  if (WCCLOUD.dailySolve && !dev) WCCLOUD.dailySolve(WCSTATS.device(), rec.ms, clean).then(function (st) {
+  if (WCCLOUD.dailySolve && !dev) WCCLOUD.dailySolve(WCSTATS.device(), rec.ms, clean, rec.tries).then(function (st) {
     if (st) { dailyStats = st; dailyFetched = Date.now(); paintDaily(); paintDailyCard(); }
   });
 }
@@ -5010,6 +5072,7 @@ function puzzleSubmit(gm) {
   if (!res.ok && res.state === 'wrong') {
     WCSOUND.play('wrong');
     pzMisses++;
+    if (dailyOn) { const dd = dailyRead(), dr = dd.days[dailyDay]; if (dr && !dr.ms) { dr.miss = (dr.miss | 0) + 1; dailyWrite(dd); } }   // tries, for the day's chart
     // Past the arrow there is nothing left to hint: people were still missing a
     // dozen times with the answer drawn on the board. So the board plays it.
     const auto = pzMisses >= (starterOn ? 3 : 4);

@@ -74,7 +74,8 @@
       p.small = Math.max(...cs) - Math.min(...cs) < 7 || Math.max(...rs) - Math.min(...rs) < 7;
       // puzzles are served on a full board only; a small one filled out to 8x8 is a
       // different position (its mate leans on the edges), so those are held back too
-      p.skip = p.odd || p.small;
+      // retired: a rules change left it without a unique solution (harness/reprove-puzzles.js)
+      p.skip = p.odd || p.small || !!p.retired;
     }
     dailyOrder = (j.dailyOrder || []).filter((id) => all.some((p) => p.id === id));
     return all;

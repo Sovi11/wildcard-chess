@@ -21,7 +21,7 @@ const skip = (p) => {
   const cs = p.cells.map((k) => +k.split(',')[0]), rs = p.cells.map((k) => +k.split(',')[1]);
   const lo = Math.min(...rs), hi = Math.max(...rs);
   const odd = Object.keys(p.pieces).some((k) => p.pieces[k][0] === 'pawn' && (+k.split(',')[1] === lo || +k.split(',')[1] === hi));
-  return odd || Math.max(...cs) - Math.min(...cs) < 7 || hi - lo < 7;
+  return odd || !!p.retired || Math.max(...cs) - Math.min(...cs) < 7 || hi - lo < 7;
 };
 const shown = data.puzzles.filter((p) => !skip(p)).sort((a, b) => a.id.localeCompare(b.id));
 const num = (p) => +p.id.replace(/\D/g, '');

@@ -34,7 +34,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" /></noscript>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=129" />
+  <link rel="stylesheet" href="styles.css?v=130" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -412,6 +412,13 @@
     </div>
   </div>
 
+  <div id="dailySheet" class="lobby auth-modal daily-sheet" role="dialog" aria-label="Today's puzzle, solved">
+    <div class="lobby-inner auth-inner">
+      <h2 class="lobby-title" id="dailySheetTitle">Daily puzzle</h2>
+      <div id="dailySheetBody" class="pz-daily"></div>
+      <button id="dailySheetClose" class="ghost-btn" type="button">Close</button>
+    </div>
+  </div>
   <div id="arenaSheet" class="lobby auth-modal arena-sheet" role="dialog" aria-label="Sunday Arena">
     <div class="lobby-inner auth-inner">
       <h2 class="lobby-title">Sunday Arena</h2>
@@ -784,29 +791,29 @@
     </main>
   </div>
 
-  <script defer src="js/platform.js?v=129"></script>
+  <script defer src="js/platform.js?v=130"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script defer src="js/config.js?v=129"></script>
-  <script defer src="js/stats.js?v=129"></script>
-  <script defer src="js/cloud.js?v=129"></script>
-  <script defer src="js/postgame-feedback.js?v=129"></script>
-  <script defer src="js/engine.js?v=129"></script>
-  <script defer src="js/pieces.js?v=129"></script>
-  <script defer src="js/themes.js?v=129"></script>
-  <script defer src="js/sound.js?v=129"></script>
-  <script defer src="js/tutorial.js?v=129"></script>
-  <script defer src="js/ai.js?v=129"></script>
-  <script defer src="js/ladder.js?v=129"></script>
+  <script defer src="js/config.js?v=130"></script>
+  <script defer src="js/stats.js?v=130"></script>
+  <script defer src="js/cloud.js?v=130"></script>
+  <script defer src="js/postgame-feedback.js?v=130"></script>
+  <script defer src="js/engine.js?v=130"></script>
+  <script defer src="js/pieces.js?v=130"></script>
+  <script defer src="js/themes.js?v=130"></script>
+  <script defer src="js/sound.js?v=130"></script>
+  <script defer src="js/tutorial.js?v=130"></script>
+  <script defer src="js/ai.js?v=130"></script>
+  <script defer src="js/ladder.js?v=130"></script>
   <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script defer src="js/matchmaking.js?v=129"></script>
-  <script defer src="js/net.js?v=129"></script>
-  <script defer src="js/share.js?v=129"></script>
-  <script defer src="js/analysis.js?v=129"></script>
-  <script defer src="js/solver.js?v=129"></script>
-  <script defer src="js/puzzles.js?v=129"></script>
-  <script defer src="js/main.js?v=129"></script>
-  <script defer src="js/ui.js?v=129"></script>
-  <script defer src="js/native.js?v=129"></script>
+  <script defer src="js/matchmaking.js?v=130"></script>
+  <script defer src="js/net.js?v=130"></script>
+  <script defer src="js/share.js?v=130"></script>
+  <script defer src="js/analysis.js?v=130"></script>
+  <script defer src="js/solver.js?v=130"></script>
+  <script defer src="js/puzzles.js?v=130"></script>
+  <script defer src="js/main.js?v=130"></script>
+  <script defer src="js/ui.js?v=130"></script>
+  <script defer src="js/native.js?v=130"></script>
   <script>
     // not inside the phone app: its files are already on the device
     var isApp = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());

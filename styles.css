@@ -2654,3 +2654,13 @@ body.puzzle-mode.pz-intro.puzzle-solved .pz-actions { display: none; }
 
 /* ---- v129: the bottom bar is solid, so the page's footer text no longer shows through it ---- */
 @media (max-width: 880px) { body.deco.ink .action-bar { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ---- v130: how the day went, without names ---- */
+.pzd-dist { margin: 10px 0 4px; }
+.pzd-bar { display: grid; grid-template-columns: 78px minmax(0, 1fr) 62px; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); line-height: 1.9; }
+.pzd-bt { height: 8px; border-radius: 4px; background: var(--well, rgba(255,255,255,.06)); overflow: hidden; }
+.pzd-bt i { display: block; height: 100%; border-radius: 4px; background: var(--muted); }
+.pzd-bn { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pzd-bar.you { color: var(--ink); font-weight: 600; }
+.pzd-bar.you .pzd-bt i { background: var(--sunset, var(--accent)); }
+.daily-sheet .pz-daily { border: 0; padding: 0; margin: 6px 0 14px; }

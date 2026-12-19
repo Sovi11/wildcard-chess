@@ -327,9 +327,9 @@
     try { const { data, error } = await client.rpc('hc_daily_stats', { p_who: who || null }); return error ? null : (data || null); }
     catch (e) { return null; }
   }
-  async function dailySolve(who, ms, clean) {
+  async function dailySolve(who, ms, clean, tries) {
     if (!client) return null;
-    try { const { data, error } = await client.rpc('hc_daily_solve', { p_who: who || null, p_ms: Math.round(ms), p_clean: !!clean }); return error ? null : (data || null); }
+    try { const { data, error } = await client.rpc('hc_daily_solve', { p_who: who || null, p_ms: Math.round(ms), p_clean: !!clean, p_tries: tries > 0 ? Math.round(tries) : null }); return error ? null : (data || null); }
     catch (e) { return null; }
   }
 

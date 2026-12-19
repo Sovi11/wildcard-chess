@@ -18,6 +18,7 @@ const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math
 // the first or last rank (it could not have arisen in a game). Days already
 // handed out stay as they were; an unfit puzzle further down the list is dropped.
 const fit = (p) => {
+  if (p.retired) return false;
   const rs = p.cells.map((k) => +k.split(',')[1]), cs = p.cells.map((k) => +k.split(',')[0]);
   const lo = Math.min(...rs), hi = Math.max(...rs);
   if (hi - lo + 1 < 8 || Math.max(...cs) - Math.min(...cs) + 1 < 8) return false;

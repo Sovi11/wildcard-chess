@@ -76,3 +76,10 @@ with check (name = any (array[
   'puzzle_start','puzzle_solved','puzzle_rated','feedback','skip_wait','support_click',
   'signup_prompt','signup_prompt_click','share','daily_start','daily_solved'
 ]::text[]));
+
+-- 2026-12-19: tries, and how the day went. daily_solves gains `tries` (wrong
+-- moves + 1; null on rows from before, read as 1 if clean else 2).
+-- hc_daily_stats no longer returns names ("fastest" stays as an empty list for
+-- old clients) and returns `times` (six buckets: <15s, 15-30s, 30-60s, 1-2m,
+-- 2-5m, 5m+) and `tries` (1, 2, 3, 4+). hc_daily_solve takes p_tries.
+-- Applied as the migration daily_tries_and_distributions.

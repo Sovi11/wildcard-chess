@@ -6,8 +6,9 @@ Key facts:
 
 - Free, no download and no account needed to play. An optional account (Google or email) keeps your rating, record and past games across devices.
 - Ways to play: against bots (five strengths, Beginner to Brutal), ranked matchmaking with a rating ladder, live online with a friend from one shared link, two players on one screen, correspondence by link, a weekly Sunday Arena, and a daily puzzle.
-- Puzzles: over 150 forced mates in one and two where the key move is often a square, not a piece. One new daily puzzle, the same for everyone.
+- Puzzles: about 190 forced mates in one, two and three where the key move is often a square, not a piece. One new daily puzzle, the same for everyone.
 - Games are recorded in Hollow Chess Notation (HCN): long-algebraic chess plus one operator, `>`, for moving a square (for example `e5>c9`).
+- The board can grow by at most one square beyond its original edge (ten by ten at most), and a square may not be lifted if that would split the board in two (a corner touch counts as joined), so a king cannot be walked away to an unreachable island.
 - Closest relatives among chess variants: Duck Chess (one shared blocker) and Infinite Chess (no edges). In Hollow Chess the board keeps 64 squares, but their arrangement changes permanently during the game.
 - Made by an independent developer. Source code: https://github.com/Sovi11/wildcard-chess
 

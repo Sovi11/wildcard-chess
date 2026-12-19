@@ -79,6 +79,18 @@ class Game {
     return { minC, maxC, minR, maxR };
   }
 
+  // The frame: a square may be put down at most `rules.frame` squares outside
+  // the original 8x8 (one, by default, so the board never outgrows 10x10).
+  // Without it a king could be walked out along a bridge of carried squares
+  // and the bridge lifted behind it: an island too far away for anything to
+  // reach, and a draw by stalemate for a player with nothing else left.
+  // Squares already out there (an old game, a composed position) stay; the
+  // limit is on where a square may be PUT.
+  inFrame(c, r) {
+    const f = this.rules && this.rules.frame != null ? this.rules.frame : 1;
+    return c >= -f && c <= 7 + f && r >= -f && r <= 7 + f;
+  }
+
   // Empty positions edge-adjacent to the board where a new square may attach.
   addTargets() {
     const out = new Set();
@@ -86,21 +98,72 @@ class Game {
       const { c, r } = parseKey(k);
       for (const [dc, dr] of NEIGH4) {
         const nk = key(c + dc, r + dr);
-        if (!this.cells.has(nk)) out.add(nk);
+        if (!this.cells.has(nk) && this.inFrame(c + dc, r + dr)) out.add(nk);
       }
     }
     return [...out].map(parseKey);
   }
 
+  // ---- one board ----------------------------------------------------------
+  // A square may not be lifted if that would split the board into more pieces
+  // than it already has. Squares that touch at a corner count as joined (a king
+  // and a bishop cross a corner), so the test is 8-way. This is what stops a
+  // king being walked out on a bridge and the bridge pulled up behind it. A
+  // position that STARTS in pieces (a puzzle with an island) is fine: the rule
+  // is only that a move may not make more of them.
+  _pieces(without, plus) {
+    const seen = new Set(), has = (k) => (k === plus || this.cells.has(k)) && k !== without;
+    let n = 0;
+    const visit = (k0) => {
+      const stack = [k0]; seen.add(k0);
+      while (stack.length) {
+        const { c, r } = parseKey(stack.pop());
+        for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) {
+          if (!dc && !dr) continue;
+          const nk = key(c + dc, r + dr);
+          if (has(nk) && !seen.has(nk)) { seen.add(nk); stack.push(nk); }
+        }
+      }
+    };
+    for (const k of this.cells) if (k !== without && !seen.has(k)) { n++; visit(k); }
+    if (plus && !seen.has(plus)) { n++; visit(plus); }
+    return n;
+  }
+  // Would lifting `k` (and putting it down at `to`, if given) split the board?
+  splitsBoard(k, to) {
+    // quick exit, the usual case: every neighbour of k is still joined to the
+    // others around it without going through k, so nothing can come apart
+    const { c, r } = parseKey(k), ring = [];
+    for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) {
+      if ((dc || dr) && this.cells.has(key(c + dc, r + dr))) ring.push([c + dc, r + dr]);
+    }
+    if (ring.length <= 1) return false;
+    const grp = ring.map((_, i) => i), find = (i) => (grp[i] === i ? i : (grp[i] = find(grp[i])));
+    for (let i = 0; i < ring.length; i++) for (let j = i + 1; j < ring.length; j++) {
+      if (Math.abs(ring[i][0] - ring[j][0]) <= 1 && Math.abs(ring[i][1] - ring[j][1]) <= 1) grp[find(i)] = find(j);
+    }
+    if (ring.every((_, i) => find(i) === find(0))) return false;
+    return this._pieces(k, to || null) > this._pieces(null, null);
+  }
+
   // Attach targets if `exclude` (a "c,r" key) were removed from the board first.
+  // Only spots inside the frame, and only if the board stays in one piece.
   _attachTargetsExcluding(exclude) {
+    const raw = this._attachRaw(exclude);
+    if (!this.cells.has(exclude) || !this.splitsBoard(exclude)) return raw;
+    // lifting it opens a gap: the only legal spots are ones that close it again
+    const out = new Set();
+    for (const t of raw) if (!this.splitsBoard(exclude, t)) out.add(t);
+    return out;
+  }
+  _attachRaw(exclude) {
     const out = new Set();
     for (const k of this.cells) {
       if (k === exclude) continue;
       const { c, r } = parseKey(k);
       for (const [dc, dr] of NEIGH4) {
         const nk = key(c + dc, r + dr);
-        if (nk !== exclude && !this.cells.has(nk)) out.add(nk);
+        if (nk !== exclude && !this.cells.has(nk) && this.inFrame(c + dc, r + dr)) out.add(nk);
       }
     }
     return out;
@@ -304,7 +367,7 @@ class Game {
 
   wildcardAddCell(c, r) {
     if (!this._actionAllowed('ac')) return false;
-    if (!this.canWildcard() || this.hasCell(c, r)) return false;
+    if (!this.canWildcard() || this.hasCell(c, r) || !this.inFrame(c, r)) return false;
     const touches = NEIGH4.some(([dc, dr]) => this.hasCell(c + dc, r + dr));
     if (!touches) return false;
     if (!this._trial(this.turn, () => this.cells.add(key(c, r)))) return false;

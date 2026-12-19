@@ -19,6 +19,7 @@
 
   const N8 = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
   const N4 = [[1,0],[-1,0],[0,1],[0,-1]];   // squares attach along a shared edge only
+  const FRAME = 1;                           // how far outside the 8x8 a square may be put (engine.js inFrame)
   const DIAG = [[1,1],[1,-1],[-1,1],[-1,-1]];
   const ORTHO = [[1,0],[-1,0],[0,1],[0,-1]];
   const KNIGHT = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
@@ -126,6 +127,27 @@
         && this.wildUsed[col] < this.budget;
     }
     has(k) { return this.cells.has(k); }
+    // How many pieces the board is in, 8-way (a corner joins), optionally with one
+    // cell lifted and one put down. Mirrors engine.js _pieces / splitsBoard.
+    pieces(without, plus) {
+      const seen = new Set(), has = (k) => (k === plus || this.cells.has(k)) && k !== without;
+      let n = 0;
+      const visit = (k0) => {
+        const stack = [k0]; seen.add(k0);
+        while (stack.length) {
+          const k = stack.pop(), c = upC(k), r = upR(k);
+          for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) {
+            if (!dc && !dr) continue;
+            const nk = pack(c + dc, r + dr);
+            if (has(nk) && !seen.has(nk)) { seen.add(nk); stack.push(nk); }
+          }
+        }
+      };
+      for (const k of this.cells) if (k !== without && !seen.has(k)) { n++; visit(k); }
+      if (plus != null && !seen.has(plus)) { n++; visit(plus); }
+      return n;
+    }
+    splits(src, dst) { return this.pieces(src, dst) > this.pieces(null, null); }
 
     // The board's current extent. Recomputed only when terrain actually moves,
     // which is at most once every three plies — everything positional is scored
@@ -430,6 +452,7 @@
           addsSeen.add(nk);
           let s = 0;
           const nc = c + dc, nr = r + dr;
+          if (nc < -FRAME || nc > 7 + FRAME || nr < -FRAME || nr > 7 + FRAME) continue;   // engine.js inFrame()
           // reopen my slider line: does a my-slider "see" this spot through empties?
           if (this.attacked(nk, side)) s += 25;
           if (Math.max(Math.abs(nc - okc), Math.abs(nr - okr)) === 1) s += 50;  // escape square for my king
@@ -457,6 +480,7 @@
         const dc0 = upC(dM.cell), dr0 = upR(dM.cell);
         const attached = N4.some(([dx, dy]) => { const nk = pack(dc0 + dx, dr0 + dy); return nk !== sM.cell && this.has(nk); });
         if (!attached) continue;
+        if (this.splits(sM.cell, dM.cell)) continue;             // one board: engine.js splitsBoard()
         picks.push({ kind: 'mc', from: sM.cell, to: dM.cell, s: sM.s + dM.s - 10 });
       }
       picks.sort((a, b) => b.s - a.s);

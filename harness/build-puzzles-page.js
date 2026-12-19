@@ -14,12 +14,13 @@ const skip = (p) => {
   const cs = p.cells.map((k) => +k.split(',')[0]), rs = p.cells.map((k) => +k.split(',')[1]);
   const lo = Math.min(...rs), hi = Math.max(...rs);
   const odd = Object.keys(p.pieces).some((k) => p.pieces[k][0] === 'pawn' && (+k.split(',')[1] === lo || +k.split(',')[1] === hi));
-  return odd || Math.max(...cs) - Math.min(...cs) < 7 || hi - lo < 7;
+  return odd || !!p.retired || Math.max(...cs) - Math.min(...cs) < 7 || hi - lo < 7;
 };
 const shown = data.puzzles.filter((p) => !skip(p));
 const total = shown.length;
 const m1 = shown.filter((p) => p.mateIn === 1).length;
 const m2 = shown.filter((p) => p.mateIn === 2).length;
+const m3 = shown.filter((p) => p.mateIn >= 3).length;
 const island = shown.filter((p) => p.tags.indexOf('island-king') >= 0 || p.tags.indexOf('peninsula-king') >= 0).length;
 
 // id, heading, what to look for (never the solution). All three have already
@@ -38,8 +39,8 @@ const blocks = EXAMPLES.map(([id, title, text]) => {
     ' <a href="/#puzzle=' + id + '">Solve this puzzle</a></p>';
 }).join('\n\n');
 
-const TITLE = 'Hollow Chess puzzles: mate in 1 and 2 on a board that moves';
-const DESC = total + ' free chess puzzles where the board itself can move. Mates in one and two with kings on islands, knights jumping holes, and key moves that are a square, not a piece. One new daily puzzle.';
+const TITLE = 'Hollow Chess puzzles: mate in 1, 2 and 3 on a board that moves';
+const DESC = total + ' free chess puzzles where the board itself can move. Mates in one, two and three with kings on islands, knights jumping holes, and key moves that are a square, not a piece. One new daily puzzle.';
 
 const html = `<!DOCTYPE html>
 <html lang="en">
@@ -109,7 +110,7 @@ ${blocks}
 
 <h2>What is in the set</h2>
 <ul>
-<li><strong>${m1} mates in one</strong> and <strong>${m2} mates in two</strong>, each checked by a solver so there is exactly one way to start.</li>
+<li><strong>${m1} mates in one</strong>, <strong>${m2} mates in two</strong>${m3 ? ' and <strong>' + m3 + ' in three</strong>' : ''}, each checked by a solver so there is exactly one way to start.</li>
 <li><strong>${island} island and peninsula puzzles</strong>, where the king is cut off from the board and something has to get across.</li>
 <li><strong>A rating for every puzzle</strong> and one for you. Solve one cleanly and yours goes up, the way a rated game works.</li>
 <li><strong>A daily puzzle</strong>, the same for everyone, with a clock, a streak and a result you can share without spoiling it.</li>

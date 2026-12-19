@@ -30,8 +30,10 @@ choice, not an obligation: you may move a piece as usual, or move a square.
 ### Moving a square
 
 On your board turn, pick any empty square and lift it. Then set it down anywhere that shares an edge with the rest of
-the board. Touching only at a corner does not count. You can drop it into an existing hole, or outside the original
-eight by eight, so the board can grow in any direction. The square you lifted leaves a hole.
+the board. Touching only at a corner does not count. You can drop it into an existing hole, or just outside the
+original eight by eight: the board may grow by one square on each side (ten by ten at most) and no further. You also may not lift a
+square if that would split the board into separate parts (squares touching at a corner count as joined). Together
+these stop a king being marched off along a bridge with the bridge pulled up behind it. The square you lifted leaves a hole.
 
 You cannot lift a square with a piece on it, and you cannot make a board move that leaves your own king in check.
 
