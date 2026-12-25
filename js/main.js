@@ -4936,8 +4936,9 @@ function shareLinks(text, url) {
     facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + u,
   };
 }
-function openShare(what, title, text, url) {
+function openShare(what, title, text, url, webOnly) {
   if (!shareEl) return;
+  if (!webOnly && window.WCNATIVE && WCNATIVE.share) { nativeShare(what, title, text, url); return; }
   shareCtx = { what: what, text: text, url: url };
   document.getElementById('shareTitle').textContent = title;
   document.getElementById('shareText').textContent = text;
@@ -4958,6 +4959,21 @@ function openShare(what, title, text, url) {
     const l2 = shareLinks(text, short);
     shareEl.querySelectorAll('a.share-opt').forEach(function (a) { a.href = l2[a.dataset.net]; });
   });
+}
+// The phone app: straight to Android's share sheet (see native.js). A game link
+// waits a moment for its short form, and goes out long if the server is slow.
+function nativeShare(what, title, text, url) {
+  WCSTATS.track('share', { what: what, via: 'native' });
+  let sent = false;
+  const go = function (u) {
+    if (sent) return; sent = true;
+    WCNATIVE.share(title, text, u).then(function (ok) { if (!ok) openShare(what, title, text, url, true); });
+  };
+  const at = url.indexOf('#replay=');
+  if (at < 0 || !WCCLOUD.shareGame) { go(url); return; }
+  setTimeout(function () { go(url); }, 2500);
+  WCCLOUD.shareGame(url.slice(at + 8)).then(function (id) { go(id ? url.slice(0, at) + '#r=' + id : url); },
+    function () { go(url); });
 }
 function closeShare() { if (shareEl) shareEl.classList.remove('show'); }
 if (shareEl) {

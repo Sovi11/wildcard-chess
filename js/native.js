@@ -76,6 +76,20 @@
   shareFirst('copyRoom', 'roomLink', 'Play me at Hollow Chess, the chess game where you can move the board:');
   shareFirst('copyLink', 'shareLink', 'Your move in our Hollow Chess game:');
 
+  // Every other Share button (the game, the daily, a puzzle, the arena) opens the
+  // web share sheet, whose X/WhatsApp links, Copy and More… are unreliable inside
+  // a WebView (it has no navigator.share at all). main.js's openShare hands the
+  // job here instead, and Android's own sheet already has every app and Copy.
+  // Resolves false only if the plugin is missing, so the web sheet can stand in.
+  if (Share) {
+    window.WCNATIVE = {
+      share: function (title, text, url) {
+        return Share.share({ title: 'Hollow Chess', text: text, url: url, dialogTitle: title || 'Share' })
+          .then(function () { return true; }, function (e) { return !(e && e.code === 'UNIMPLEMENTED'); });
+      },
+    };
+  }
+
   // ---- chrome -------------------------------------------------------------
   function paintStatusBar() {
     const light = document.body.classList.contains('light');

@@ -1734,6 +1734,7 @@ body.deco .prof-auth.primary, body .prof-auth.primary { background: var(--peacoc
 .share-opt { display: flex; align-items: center; justify-content: center; padding: 12px 8px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600;
   text-decoration: none; cursor: pointer; background: var(--btn-bg, #fffaf0); color: var(--ink); border: 1px solid var(--hairline-strong, var(--line)); }
 .share-opt:hover { border-color: var(--ink); }
+.share-opt[hidden] { display: none; }   /* More… where the browser has no share sheet */
 .share-linkrow { display: flex; gap: 8px; margin-bottom: 12px; }
 .share-linkrow .share-input { margin: 0; flex: 1; }
 .share-linkrow .share-btn { width: auto; white-space: nowrap; margin: 0; }

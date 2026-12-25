@@ -9,7 +9,10 @@ The arena screenshot uses made-up sample standings.
 
 **App name** (30 max)
 
-    Hollow Chess
+    Hollow Chess: Move the Board
+
+Not plain "Hollow Chess": an unrelated app, "Hollow Chess: Puzzles & Mate"
+(com.galactictoast.fast_chess), already uses it on Play.
 
 **Short description** (80 max)
 
@@ -25,7 +28,7 @@ The arena screenshot uses made-up sample standings.
 
     WHAT YOU CAN DO
     • Daily puzzle: one puzzle a day, the same for everyone, with a clock and a count of who solved it
-    • 147 puzzles, each a forced mate with exactly one solution, checked by exhaustive search
+    • 194 puzzles, each a forced mate with exactly one solution, checked by exhaustive search
     • Play the computer at five strengths, from Beginner to Brutal
     • Ranked games with a rating and a leaderboard
     • Play a friend online with one link, or two players on one phone
