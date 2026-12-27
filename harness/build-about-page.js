@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { CSS, shown } = require('./build-puzzle-pages.js');
+const { NAV, FOOTER } = require('./page-parts.js');
 const SITE = 'https://hollowchess.com';
 const N = shown.length;
 
@@ -16,9 +17,9 @@ const QA = [
   ['Is there a chess variant where you can move the squares of the board?',
    'Yes. Hollow Chess is built on exactly that idea. On every third turn a player may pick up an empty square of the board and re-attach it somewhere else, which leaves a hole behind. Rooks, bishops and queens cannot slide across a hole, kings and pawns cannot step into one, and knights jump over.'],
   ['How is Hollow Chess different from normal chess?',
-   'Only one rule is added. In normal chess the 64 squares never change; in Hollow Chess their arrangement changes during the game, permanently. That makes new things possible: cutting a bishop’s diagonal by removing a square from it, opening a line for a rook by filling a hole, or stranding a king on an island that only a knight can reach. A check can also be answered by removing a square the attacking piece slides through.'],
+   'Only one rule is added. In normal chess the 64 squares never change; in Hollow Chess their arrangement changes during the game, permanently. That makes new things possible: cutting a bishop’s diagonal by removing a square from it, opening a line for a rook by filling a hole, or walling a king in behind holes that only a knight can jump. A check can also be answered by removing a square the attacking piece slides through.'],
   ['Is Hollow Chess free? Do I need an account or a download?',
-   'It is free and runs in the browser on a phone or a computer, with no download. You can play the bots, a friend, and today’s daily puzzle without an account. An optional account (Google or email) keeps your rating, games, puzzle rating and streak across devices, and lets you go past the first five puzzles of the puzzle run.'],
+   'It is free and runs in the browser on a phone or a computer, with no download. You can play the bots, a friend, and today’s daily puzzle without an account. An optional account (Google or email) keeps your rating, games, puzzle rating and streak across devices, and opens everything past the first five puzzles, the earlier daily puzzles and game review.'],
   ['What chess variants are similar to Hollow Chess?',
    'Its closest relatives are Duck Chess, where one shared blocker is moved every turn, and Infinite Chess, where the board has no edges. Hollow Chess differs from both: the board keeps its 64 squares, but each player may rearrange them, and the change is permanent. It is unlike Chess960, Crazyhouse or Atomic, which change the starting position or the pieces rather than the board. A side-by-side comparison is at hollowchess.com/chess-variants.html.'],
   ['How often can a player move a square?',
@@ -42,8 +43,8 @@ const QA = [
 ];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const TITLE = 'About Hollow Chess: what it is, how it differs from chess, and common questions';
-const DESC = 'Hollow Chess is a chess variant where every third turn a player may move an empty square of the board. Facts, rules in brief, similar variants and answers to common questions.';
+const TITLE = 'About Hollow Chess: the rules, facts and common questions';
+const DESC = 'Hollow Chess is a chess variant where every third turn you may move an empty square of the board. What it is, how it differs from chess, and who makes it.';
 const TODAY = new Date().toISOString().slice(0, 10);
 const ld = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'AboutPage', name: TITLE, description: DESC, url: SITE + '/about.html', dateModified: TODAY,
@@ -80,7 +81,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
-<nav><a class="brand" href="/">Hollow Chess</a><a href="/how-to-play.html">How to play</a><a href="/strategy.html">Strategy</a><a href="/puzzles.html">Puzzles</a><a href="/">Play</a></nav>
+${NAV}
 <h1>About Hollow Chess</h1>
 <p class="lede">Hollow Chess is a chess variant where the board itself can move: every third turn, a player may lift an empty square and put it down somewhere else.</p>
 <a class="cta" href="/">Play Hollow Chess</a>
@@ -107,7 +108,7 @@ ${QA.map(([q, a]) => '<h3>' + esc(q) + '</h3>\n<p>' + esc(a) + '</p>').join('\n'
 <h2>Read more</h2>
 <p><a href="/how-to-play.html">How to play</a> has the full rules. <a href="/strategy.html">Strategy</a> covers plans that only exist on a board that moves. <a href="/chess-variants.html">Chess variants compared</a> sets Hollow Chess beside Chess960, Crazyhouse, Atomic, Duck Chess, Fog of War and Infinite Chess. The <a href="/daily-chess-puzzle.html">daily puzzle</a> page shows today&rsquo;s position.</p>
 <p>Contact: <a href="mailto:hollowchess11@gmail.com">hollowchess11@gmail.com</a></p>
-<footer>Hollow Chess is a chess variant that runs in your browser. <a href="/">Play it now</a> · <a href="/how-to-play.html">How to play</a> · <a href="/strategy.html">Strategy</a> · <a href="/puzzles.html">Puzzles</a> · <a href="/chess-variants.html">Chess variants compared</a> · <a href="/privacy.html">Privacy</a></footer>
+${FOOTER}
 </div>
 </body>
 </html>

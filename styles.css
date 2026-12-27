@@ -2268,6 +2268,9 @@ body.deco.ink #lobby .mode-card { align-items: center; }
 /* the footer links sat on one unbreakable line and held every phone page 395px wide */
 .site-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; }
 .site-foot a { margin: 0; }
+.site-foot > a { padding: 4px 2px; }
+.site-foot .site-q { flex-basis: 100%; margin: 8px 0 0; font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--ink); }
+.site-foot .site-about a { text-decoration: underline; white-space: normal; }
 .site-foot .site-about { flex-basis: 100%; max-width: 560px; margin: 0 auto 6px; line-height: 1.55; text-wrap: pretty; }
 main > * { min-width: 0; }
 @media (max-width: 360px) {

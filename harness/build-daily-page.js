@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const { svg } = require('./puzzle-svg.js');
+const { NAV, FOOTER } = require('./page-parts.js');
 const { describe, CSS, num, cap, shown } = require('./build-puzzle-pages.js');
 const data = require('../js/puzzle-data.json');
 
@@ -30,8 +31,8 @@ if (!p) { console.error('no daily puzzle for day ' + today); process.exit(1); }
 const d = describe(p);
 const when = fmt(dateOf(today));
 const TITLE = 'Daily chess puzzle: a new Hollow Chess puzzle every day';
-const DESC = 'Today’s daily chess puzzle, ' + when + ': ' + d.me + ' to play and mate in ' + p.mateIn +
-  ' on a board with ' + d.holes + ' squares missing. The same puzzle for everyone, with a clock and a streak.';
+const DESC = 'The daily chess puzzle for ' + when + ': ' + d.me + ' to play, mate in ' + p.mateIn +
+  ', on a board with ' + d.holes + ' squares missing. The same puzzle for everyone.';
 
 // everything on the page that belongs to one day
 function dayHtml(n) {
@@ -95,7 +96,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
-<nav><a class="brand" href="/">Hollow Chess</a><a href="/how-to-play.html">How to play</a><a href="/strategy.html">Strategy</a><a href="/puzzles.html">Puzzles</a><a href="/">Play</a></nav>
+${NAV}
 <h1 id="dh">Today&rsquo;s daily chess puzzle</h1>
 <p class="lede" id="dl">One new puzzle every day, the same for everyone, on a chess board with squares missing. This is daily #${today}, for ${when}.</p>
 <div id="day">
@@ -119,7 +120,7 @@ ${earlier.length ? '<h2>The last week</h2>\n<ul class="days">\n' + earlier.join(
 <dt>Do I need to know the variant first?</dt><dd>No. If you know how the chess pieces move you can start; the puzzle tells you when a square may be moved.</dd>
 </dl>
 <p><a class="cta" href="/#daily">Open today&rsquo;s puzzle</a></p>
-<footer>Hollow Chess is a chess variant that runs in your browser. <a href="/">Play it now</a> · <a href="/how-to-play.html">How to play</a> · <a href="/strategy.html">Strategy</a> · <a href="/puzzles.html">Puzzles</a> · <a href="/chess-variants.html">Chess variants compared</a> · <a href="/privacy.html">Privacy</a></footer>
+${FOOTER}
 </div>
 <script>
 // Show the day it really is, even if the daily rebuild has not run.

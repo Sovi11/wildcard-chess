@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { svg } = require('./puzzle-svg.js');
+const { NAV, FOOTER } = require('./page-parts.js');
 const data = require('../js/puzzle-data.json');
 
 const ROOT = path.join(__dirname, '..');
@@ -44,6 +45,11 @@ function describe(p) {
     .sort((a, b) => ORDER.indexOf(a.t) - ORDER.indexOf(b.t) || a.c - b.c || a.r - b.r);
   const men = (col) => list(side(col).map((m) => m.t + (named ? ' on ' + sq(m.c, m.r) : '')));
   const me = p.turn, them = me === 'white' ? 'black' : 'white';
+  // "queen, 2 knights and 3 pawns", without the king both sides always have
+  const force = (col) => {
+    const n = {}; for (const m of side(col)) if (m.t !== 'king') n[m.t] = (n[m.t] || 0) + 1;
+    return list(ORDER.filter((t) => n[t]).map((t) => (n[t] === 1 ? t : n[t] + ' ' + t + 's'))) || 'a lone king';
+  };
   // the board turn is every third ply of the game: which of the solver's moves land on one?
   const boardMoves = [];
   for (let i = 0; i < p.mateIn; i++) if ((p.ply + 2 * i) % 3 === 1) boardMoves.push(i + 1);
@@ -55,7 +61,7 @@ function describe(p) {
   const holeText = !holes.length ? 'No squares are missing inside its outline.'
     : holes.length + (holes.length === 1 ? ' square is' : ' squares are') + ' missing' +
       (named && holes.length <= 14 ? ': ' + list(holes.map(([c, r]) => sq(c, r))) + '.' : '.');
-  return { me, them, men, when, shape, holeText, holes: holes.length, pieces: Object.keys(p.pieces).length };
+  return { me, them, men, force, when, shape, holeText, holes: holes.length, pieces: Object.keys(p.pieces).length };
 }
 
 const CSS = `
@@ -86,8 +92,12 @@ function page(p, i) {
   const d = describe(p), n = num(p), url = SITE + '/puzzle/' + p.id + '.html';
   const prev = shown[i - 1], next = shown[i + 1];
   const title = 'Hollow Chess puzzle ' + n + ': ' + cap(d.me) + ' to play, mate in ' + p.mateIn;
-  const desc = cap(d.me) + ' to move and mate in ' + p.mateIn + ' on a ' + d.shape + ' board with ' + d.holes +
-    (d.holes === 1 ? ' square' : ' squares') + ' missing. ' + d.pieces + ' pieces. Solve it on the board, free.';
+  // what is on this board, so no two pages describe themselves the same way
+  const lead = 'Chess puzzle ' + n + ': ' + cap(d.me) + ' mates in ' + p.mateIn;
+  const tail = ', on a board with ' + d.holes + (d.holes === 1 ? ' square' : ' squares') + ' missing.';
+  const full = lead + ' with ' + d.force(d.me) + ' against ' + d.force(d.them) + tail;
+  // search results cut a description off at about 155 characters
+  const desc = full.length <= 155 ? full : lead + ' with ' + d.force(d.me) + tail;
   const s = svg(p.id, 50).svg;
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', name: title, description: desc, url: url, dateModified: TODAY,
@@ -119,7 +129,7 @@ function page(p, i) {
 </head>
 <body>
 <div class="wrap">
-<nav><a class="brand" href="/">Hollow Chess</a><a href="/how-to-play.html">How to play</a><a href="/strategy.html">Strategy</a><a href="/puzzles.html">Puzzles</a><a href="/">Play</a></nav>
+${NAV}
 <h1>Puzzle ${n}: ${cap(d.me)} to play, mate in ${p.mateIn}</h1>
 <p class="lede">A chess puzzle on a board with squares missing. ${cap(d.me)} moves first and forces checkmate in ${p.mateIn === 1 ? 'one move' : p.mateIn + ' moves'}.</p>
 <figure>${s}<figcaption>${cap(d.me)} to move, mate in ${p.mateIn}.</figcaption></figure>
@@ -136,7 +146,7 @@ function page(p, i) {
 <p>New to the game? In Hollow Chess every third turn is a board turn, when you may pick up an empty square and put it down anywhere that touches the rest of the board. The <a href="/how-to-play.html">rules</a> take a minute to read.</p>
 
 <div class="pn">${prev ? '<a href="/puzzle/' + prev.id + '.html">&larr; Puzzle ' + num(prev) + '</a>' : '<span></span>'}<a href="/puzzles.html#all">All puzzles</a>${next ? '<a href="/puzzle/' + next.id + '.html">Puzzle ' + num(next) + ' &rarr;</a>' : '<span></span>'}</div>
-<footer>Hollow Chess is a chess variant that runs in your browser. <a href="/">Play it now</a> · <a href="/#daily">Today&rsquo;s puzzle</a> · <a href="/how-to-play.html">How to play</a> · <a href="/strategy.html">Strategy</a> · <a href="/puzzles.html">Puzzles</a> · <a href="/chess-variants.html">Chess variants compared</a> · <a href="/privacy.html">Privacy</a></footer>
+${FOOTER}
 </div>
 </body>
 </html>

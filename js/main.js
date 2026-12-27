@@ -2499,6 +2499,8 @@ async function cloudQueueSearch(elo) {
   cancelSearch = function () { stopped = true; WCCLOUD.leaveQueue(); WCNET.destroy(); };
 
   try {
+    await WCNET.load();        // no library, no live game: the catch below finds a bot instead
+    if (stopped) return;
     const waiting = await WCCLOUD.findWaiting(elo, 250);
     if (stopped) return;
 

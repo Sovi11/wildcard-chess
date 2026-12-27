@@ -23,7 +23,10 @@ cpSync(join(here, 'node_modules/@capacitor/core/dist/capacitor.js'), join(www, '
 let html = readFileSync(join(www, 'index.html'), 'utf8');
 const swap = (re, to) => { if (!re.test(html)) throw new Error('index.html changed: ' + re); html = html.replace(re, to); };
 swap(/https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]+/, 'vendor/supabase.js');
-swap(/https:\/\/unpkg\.com\/peerjs@[^"]+/, 'vendor/peerjs.min.js');
+// js/net.js fetches PeerJS itself, the first time someone plays online
+const netFile = join(www, 'js/net.js'), net = readFileSync(netFile, 'utf8');
+if (!/https:\/\/unpkg\.com\/peerjs@[^']+/.test(net)) throw new Error('js/net.js changed: no PeerJS address');
+writeFileSync(netFile, net.replace(/https:\/\/unpkg\.com\/peerjs@[^']+/, 'vendor/peerjs.min.js'));
 swap(/<script defer src="js\/platform\.js/, '<script src="vendor/capacitor.js"></script>\n  <script defer src="js/platform.js');
 writeFileSync(join(www, 'index.html'), html);
 console.log('www/ built from the website');

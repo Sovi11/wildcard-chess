@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Chess variants to play online, compared: what each one changes</title>
-<meta name="description" content="A plain comparison of popular chess variants you can play online: Chess960, Crazyhouse, Atomic, Duck Chess, Fog of War, Infinite Chess, 5D Chess and Hollow Chess, the variant where the board itself moves." />
+<title>15 chess variants compared, and where to play them online</title>
+<meta name="description" content="What each chess variant changes and where to play it online: Chess960, Crazyhouse, Atomic, Duck Chess, Fog of War, Anywhere Chess, Hollow Chess and more." />
 <link rel="canonical" href="https://hollowchess.com/chess-variants.html" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Hollow Chess" />
-<meta property="og:title" content="Chess variants to play online, compared: what each one changes" />
-<meta property="og:description" content="Chess960, Crazyhouse, Atomic, Duck Chess, Fog of War, Infinite Chess, 5D Chess and Hollow Chess: what each one changes and where to play it." />
+<meta property="og:title" content="15 chess variants compared, and where to play them online" />
+<meta property="og:description" content="What each chess variant changes and where to play it online: Chess960, Crazyhouse, Atomic, Duck Chess, Fog of War, Anywhere Chess, Hollow Chess and more." />
 <meta property="og:url" content="https://hollowchess.com/chess-variants.html" />
 <meta property="og:image" content="https://hollowchess.com/icons/og-card.png" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -36,63 +36,97 @@
   th { color:var(--muted); font-weight:600; }
   tr.us td { background:var(--card); }
   footer { margin-top:44px; padding-top:16px; border-top:1px solid var(--rule); font-size:14.5px; color:var(--muted); }
-  @media (max-width:520px) { h1 { font-size:32px; } h2 { font-size:23px; } }
+  @media (max-width:520px) { h1 { font-size:32px; } h2 { font-size:23px; }
+    /* one card per variant: three columns do not fit a phone */
+    table { min-width:0; } table, tbody, tr, td { display:block; } tr:first-child { display:none; }
+    tr { padding:11px 0; border-bottom:1px solid var(--rule); } tr.us { background:var(--card); padding:11px 12px; border-radius:10px; border-bottom:0; }
+    td { padding:0; border:0; } td:first-child { font-weight:600; } td:last-child { color:var(--muted); font-size:14.5px; } td:last-child::before { content:"Play: "; } }
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Chess variants to play online, compared: what each one changes","description":"A plain comparison of popular chess variants you can play online, and where Hollow Chess fits.","url":"https://hollowchess.com/chess-variants.html","datePublished":"2026-11-24","dateModified":"2026-11-24","image":"https://hollowchess.com/icons/og-card.png","author":{"@type":"Organization","name":"Hollow Chess","url":"https://hollowchess.com/"},"publisher":{"@type":"Organization","name":"Hollow Chess","url":"https://hollowchess.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Hollow Chess","item":"https://hollowchess.com/"},{"@type":"ListItem","position":2,"name":"Chess variants compared","item":"https://hollowchess.com/chess-variants.html"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "15 chess variants compared, and where to play them online", "description": "What each chess variant changes and where to play it online: Chess960, Crazyhouse, Atomic, Duck Chess, Fog of War, Anywhere Chess, Hollow Chess and more.", "url": "https://hollowchess.com/chess-variants.html", "datePublished": "2026-11-24", "dateModified": "2026-12-26", "image": "https://hollowchess.com/icons/og-card.png", "author": {"@type": "Organization", "name": "Hollow Chess", "url": "https://hollowchess.com/"}, "publisher": {"@type": "Organization", "name": "Hollow Chess", "url": "https://hollowchess.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Hollow Chess", "item": "https://hollowchess.com/"}, {"@type": "ListItem", "position": 2, "name": "Chess variants compared", "item": "https://hollowchess.com/chess-variants.html"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many chess variants are there?", "acceptedAnswer": {"@type": "Answer", "text": "Thousands. The Encyclopedia of Chess Variants, from 2007, lists well over 2,000, and new ones have appeared every year since. Most were played by a handful of people; the 15 on this page are ones you can find a game or a full set of rules for today."}}, {"@type": "Question", "name": "Is there a chess variant where you can move anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, two kinds. In Anywhere Chess the pieces may jump to an empty square anywhere on the board, though they capture in the normal way. In Hollow Chess the pieces move normally and the squares of the board are what you move."}}, {"@type": "Question", "name": "Which chess variants can I play online without an account?", "acceptedAnswer": {"@type": "Answer", "text": "Hollow Chess lets you play the computer, a friend by link and the daily puzzle without one. Other sites set their own rules, so check before you start."}}, {"@type": "Question", "name": "Which chess variant is closest to normal chess?", "acceptedAnswer": {"@type": "Answer", "text": "Chess960. Every rule is the same once the game begins; only the starting position is different."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
-<nav><a class="brand" href="/">Hollow Chess</a><a href="how-to-play.html">How to play</a><a href="strategy.html">Strategy</a><a href="puzzles.html">Puzzles</a><a href="/">Play</a></nav>
+<nav><a class="brand" href="/">Hollow Chess</a><a href="/how-to-play.html">How to play</a><a href="/strategy.html">Strategy</a><a href="/puzzles.html">Puzzles</a><a href="/daily-chess-puzzle.html">Daily puzzle</a><a href="/">Play</a></nav>
 <h1>Chess variants, compared</h1>
-<p class="lede">Every chess variant keeps most of chess and changes one thing. The quickest way to pick one is to ask what it changes: the starting position, the pieces, what you can see, or the board.</p>
+<p class="lede">Chess variants, sometimes called chess variations or chess modes, keep most of chess and change one thing. The quickest way to pick one is to ask what it changes: the starting position, the goal, the pieces, what you can see, or the board.</p>
 
-<h2>At a glance</h2>
+<h2>15 chess variants at a glance</h2>
 <div class="scroll">
 <table>
-<tr><th>Variant</th><th>What it changes</th><th>Feels like</th></tr>
-<tr><td>Chess960</td><td>The starting position. Back-rank pieces are shuffled into one of 960 set-ups.</td><td>Chess without opening theory.</td></tr>
-<tr><td>Crazyhouse</td><td>Captures. A piece you take becomes yours to drop back on the board.</td><td>Fast, tactical, never simplifies.</td></tr>
-<tr><td>Atomic</td><td>Captures. Every capture explodes and removes the pieces around it.</td><td>Short games, sudden wins.</td></tr>
-<tr><td>King of the Hill</td><td>The goal. Walking your king to the centre also wins.</td><td>Chess with a second way to lose.</td></tr>
-<tr><td>Three-check</td><td>The goal. Giving check three times wins.</td><td>Attack from move one.</td></tr>
-<tr><td>Duck Chess</td><td>A blocker. After every move you place a duck on an empty square; nothing can move through or onto it.</td><td>Chess with a moving obstacle.</td></tr>
-<tr><td>Fog of War</td><td>Information. You only see the squares your own pieces can reach.</td><td>Chess with bluffing.</td></tr>
-<tr><td>Infinite Chess</td><td>The size of the board. It has no edges.</td><td>Long-range play, strange endgames.</td></tr>
-<tr><td>5D Chess</td><td>Time. Pieces can move to earlier turns and across timelines.</td><td>A puzzle game built from chess.</td></tr>
-<tr class="us"><td><a href="/">Hollow Chess</a></td><td>The shape of the board. Every third turn you may lift an empty square and put it down somewhere else.</td><td>Chess where lines open and close.</td></tr>
+<tr><th>Variant</th><th>What it changes</th><th>Where to play</th></tr>
+<tr><td>Chess960</td><td>The starting position. The back-rank pieces are shuffled into one of 960 set-ups.</td><td>Lichess, Chess.com</td></tr>
+<tr><td>Crazyhouse</td><td>Captures. A piece you take becomes yours to drop back on the board.</td><td>Lichess, Chess.com</td></tr>
+<tr><td>Bughouse</td><td>Captures, in teams of two. A piece you take goes to your partner on the other board.</td><td>Chess.com</td></tr>
+<tr><td>Atomic</td><td>Captures. Every capture explodes and removes the pieces around it, except pawns.</td><td>Lichess, Chess.com</td></tr>
+<tr><td>Antichess</td><td>The goal. You must capture when you can, and you win by losing everything.</td><td>Lichess, Chess.com</td></tr>
+<tr><td>King of the Hill</td><td>The goal. Walking your king to the centre also wins.</td><td>Lichess, Chess.com</td></tr>
+<tr><td>Three-check</td><td>The goal. Giving check three times wins.</td><td>Lichess, Chess.com</td></tr>
+<tr><td>Racing Kings</td><td>The goal. First king to the last rank wins, and nobody may give check.</td><td>Lichess</td></tr>
+<tr><td>Horde</td><td>The armies. White has 36 pawns and no king; Black has the normal pieces.</td><td>Lichess, Chess.com</td></tr>
+<tr><td>Duck Chess</td><td>A blocker. After every move you put a duck on an empty square; nothing can move onto or through it.</td><td>Chess.com</td></tr>
+<tr><td>Fog of War</td><td>Information. You only see the squares your own pieces can move to.</td><td>Chess.com</td></tr>
+<tr><td>Anywhere Chess</td><td>Movement. Instead of a normal move, a piece may jump to an empty square anywhere.</td><td>On a real board (<a href="https://www.chessvariants.org/diffmove.dir/anywhere.html">rules</a>)</td></tr>
+<tr><td>Infinite Chess</td><td>The size of the board. It has no edges.</td><td><a href="https://www.infinitechess.org/">infinitechess.org</a></td></tr>
+<tr><td>5D Chess</td><td>Time. Pieces can move to earlier turns and across timelines.</td><td><a href="https://store.steampowered.com/app/1349230">Steam</a> (paid)</td></tr>
+<tr class="us"><td><a href="/">Hollow Chess</a></td><td>The shape of the board. Every third turn you may lift an empty square and put it down somewhere else.</td><td><a href="/">hollowchess.com</a></td></tr>
 </table>
 </div>
 
 <h2>Variants that change the start or the goal</h2>
-<p><strong>Chess960</strong>, also called Fischer Random, is the gentlest change: the same game from an unfamiliar position. <strong>King of the Hill</strong> and <strong>Three-check</strong> leave the rules alone and add a second way to win, which pulls kings and attacks into the open earlier than normal chess does. All three are good first variants, because nothing you know stops being true.</p>
+<p><strong>Chess960</strong>, also called Fischer Random, is the gentlest change: the same game from an unfamiliar position. <strong>King of the Hill</strong> and <strong>Three-check</strong> leave the moves alone and add a second way to win, which pulls kings and attacks into the open earlier than normal chess does. All three are good first variants, because nothing you know stops being true.</p>
+<p><strong>Antichess</strong> turns the goal upside down. Captures are compulsory, so you win by offering pieces your opponent has to take. <strong>Racing Kings</strong> has no pawns and no checks at all, only a race to the far side. <strong>Horde</strong> is lopsided on purpose: one player has to mate a king with a wall of pawns, the other has to eat every pawn.</p>
 
-<h2>Variants that change the pieces</h2>
-<p><strong>Crazyhouse</strong> returns captured pieces to play, so material never leaves the board and attacks rarely run out of fuel. <strong>Atomic</strong> makes each capture destroy its neighbours, which turns a single open line to the king into a win. Both reward calculation over long-term planning.</p>
+<h2>Variants that change what a capture does</h2>
+<p><strong>Crazyhouse</strong> returns captured pieces to play, so material never leaves the board and attacks rarely run out of fuel. <strong>Bughouse</strong> is the same idea for four players on two boards, where your captures feed your partner. <strong>Atomic</strong> makes each capture destroy its neighbours, which can turn a single open line to the king into a win. All three reward calculation over long-term planning.</p>
 
 <h2>Variants that change what you know</h2>
-<p><strong>Fog of War</strong> hides everything your pieces cannot see. There is no check, because you may not know you are in it; you win by capturing the king. It is the closest chess gets to poker.</p>
+<p><strong>Fog of War</strong> hides everything your pieces cannot reach. There is no check, because you may not know you are in it; you win by capturing the king. It is the closest chess gets to poker.</p>
+
+<h2 id="anywhere">Chess, but you can move anywhere</h2>
+<p>Two different games fit that description, and it helps to know which one you are looking for.</p>
+<p><strong>Anywhere Chess</strong> frees the pieces. Instead of its normal move, a piece may jump to an empty square anywhere on the board. Captures are still made the normal way, the king moves normally, and pawns have limits on the first and last ranks. Nothing is ever far from anything, so the game is about threats rather than routes.</p>
+<p><strong><a href="/">Hollow Chess</a></strong> frees the board. The pieces move exactly as they do in chess, but every third turn you may pick up an empty square and put it down anywhere that touches the rest of the board. If you saw a clip of someone moving a square instead of a piece, this is that game.</p>
 
 <h2>Variants that change the board</h2>
 <p>This is the smallest group and the one Hollow Chess belongs to.</p>
 <p><strong>Duck Chess</strong> adds one neutral blocker that both players move. The board keeps its shape, but one square is always closed, and choosing which one is half the game.</p>
 <p><strong>Infinite Chess</strong> removes the edges. Pieces can travel as far as they like, so there are no corners to trap a king in and endgames look nothing like the ones in books.</p>
-<p><strong>Hollow Chess</strong> keeps the 64 squares but lets them move. Every third turn of the game is a board turn, and on it you may lift an empty square and set it down anywhere that touches the rest of the board along an edge. The square you lifted leaves a hole. Rooks, bishops and queens cannot cross a hole, kings and pawns cannot step into one, and knights jump over. Over a game the board grows arms, splits into islands and closes up again.</p>
-<p>Compared with Duck Chess, the changes are permanent and they add up: a hole stays until someone spends a turn filling it. Compared with Infinite Chess, the board stays small enough to read at a glance. And unlike most variants, checkmate is still the only way to win, so ordinary chess skill carries over directly.</p>
+<p><strong>Hollow Chess</strong> keeps the 64 squares but lets them move. Every third turn of the game is a board turn, and on it you may lift an empty square and set it down anywhere that shares an edge with the rest of the board. The square you lifted leaves a hole. Rooks, bishops and queens cannot cross a hole, kings and pawns cannot step into one, and knights jump over. The board can grow by one square on each side, and it always stays in one piece: a square may not be lifted if that would split the board in two.</p>
+<p>Compared with Duck Chess, the changes are permanent and they add up: a hole stays until someone spends a turn filling it. Compared with Infinite Chess, the board stays small enough to read at a glance. And checkmate is still the only way to win, so ordinary chess skill carries over directly.</p>
+
+<h2>Where to play chess variants online</h2>
+<ul>
+<li><strong><a href="https://lichess.org/variant">Lichess</a></strong> is free and has Chess960, Crazyhouse, Atomic, Antichess, King of the Hill, Three-check, Racing Kings and Horde.</li>
+<li><strong><a href="https://www.chess.com/variants">Chess.com</a></strong> has the widest choice, including Duck Chess, Fog of War, Bughouse and four-player chess.</li>
+<li><strong><a href="https://www.infinitechess.org/">infinitechess.org</a></strong> is the home of Infinite Chess.</li>
+<li><strong><a href="/">hollowchess.com</a></strong> is the only place to play Hollow Chess, against the computer, a friend or a ranked opponent.</li>
+</ul>
 
 <h2>Which one should you try?</h2>
 <ul>
 <li><strong>You want chess with less memorising:</strong> Chess960.</li>
 <li><strong>You want chaos and quick games:</strong> Atomic or Crazyhouse.</li>
+<li><strong>You have three friends in the room:</strong> Bughouse.</li>
 <li><strong>You like hidden information:</strong> Fog of War.</li>
-<li><strong>You like positional play and want a new kind of plan:</strong> Hollow Chess. Cutting a bishop&rsquo;s diagonal or opening a file with the board is a positional idea that does not exist anywhere else.</li>
-<li><strong>You like puzzles more than games:</strong> 5D Chess, or the <a href="puzzles.html">Hollow Chess puzzles</a>, where the mating move is usually a board move.</li>
+<li><strong>You like positional play and want a new kind of plan:</strong> Hollow Chess. You can cut a bishop&rsquo;s diagonal or open a file with the board itself.</li>
+<li><strong>You like puzzles more than games:</strong> 5D Chess, or the <a href="/puzzles.html">Hollow Chess puzzles</a>, where the first move is usually a square.</li>
 </ul>
 
+<h2>Common questions</h2>
+<h3>How many chess variants are there?</h3>
+<p>Thousands. The Encyclopedia of Chess Variants, from 2007, lists well over 2,000, and new ones have appeared every year since. Most were played by a handful of people; the 15 on this page are ones you can find a game or a full set of rules for today.</p>
+<h3>Is there a chess variant where you can move anywhere?</h3>
+<p>Yes, two kinds. In Anywhere Chess the pieces may jump to an empty square anywhere on the board, though they capture in the normal way. In Hollow Chess the pieces move normally and the squares of the board are what you move.</p>
+<h3>Which chess variants can I play online without an account?</h3>
+<p>Hollow Chess lets you play the computer, a friend by link and the daily puzzle without one. Other sites set their own rules, so check before you start.</p>
+<h3>Which chess variant is closest to normal chess?</h3>
+<p>Chess960. Every rule is the same once the game begins; only the starting position is different.</p>
+
 <h2>Play Hollow Chess</h2>
-<p>Hollow Chess is free and runs in the browser on a phone or a computer, with no download and no account. You can play a ladder of bots, a friend by link, ranked games, or one <a href="/daily">daily puzzle</a> that is the same for everyone.</p>
-<p><a class="cta" href="/">Play free in your browser</a></p>
-<p>The full rules are on the <a href="how-to-play.html">how to play</a> page, and there are ten opening ideas in the <a href="strategy.html">strategy guide</a>.</p>
-<footer>Hollow Chess is a free chess variant that runs in your browser. <a href="/">Play it now</a> · <a href="how-to-play.html">How to play</a> · <a href="strategy.html">Strategy</a> · <a href="puzzles.html">Puzzles</a> · <a href="chess-variants.html">Chess variants compared</a> · <a href="notation.html">Notation</a> · <a href="privacy.html">Privacy</a></footer>
+<p>Hollow Chess runs in the browser on a phone or a computer, with no download. You can play the computer, a friend by link or a ranked game without an account, and there is one <a href="/daily-chess-puzzle.html">daily chess puzzle</a> that is the same for everyone. A free account opens the rest of the puzzles and keeps your rating.</p>
+<p><a class="cta" href="/">Play Hollow Chess</a></p>
+<p>The full rules are on the <a href="/how-to-play.html">how to play</a> page, and there are ten opening ideas in the <a href="/strategy.html">strategy guide</a>.</p>
+<footer>Hollow Chess is a chess variant that runs in your browser. <a href="/">Play it now</a> · <a href="/daily-chess-puzzle.html">Daily chess puzzle</a> · <a href="/puzzles.html">All puzzles</a> · <a href="/how-to-play.html">How to play</a> · <a href="/strategy.html">Strategy</a> · <a href="/chess-variants.html">Chess variants compared</a> · <a href="/notation.html">Notation</a> · <a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a></footer>
 </div>
 </body>
 </html>

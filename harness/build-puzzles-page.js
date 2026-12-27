@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { svg } = require('./puzzle-svg.js');
+const { NAV, FOOTER } = require('./page-parts.js');
 const pages = require('./build-puzzle-pages.js');
 const data = require('../js/puzzle-data.json');
 
@@ -21,6 +22,7 @@ const total = shown.length;
 const m1 = shown.filter((p) => p.mateIn === 1).length;
 const m2 = shown.filter((p) => p.mateIn === 2).length;
 const m3 = shown.filter((p) => p.mateIn >= 3).length;
+const boardKey = shown.filter((p) => p.line && p.line[0] && p.line[0].action.kind === 'mc').length;
 const island = shown.filter((p) => p.tags.indexOf('island-king') >= 0 || p.tags.indexOf('peninsula-king') >= 0).length;
 
 // id, heading, what to look for (never the solution). All three have already
@@ -39,8 +41,8 @@ const blocks = EXAMPLES.map(([id, title, text]) => {
     ' <a href="/#puzzle=' + id + '">Solve this puzzle</a></p>';
 }).join('\n\n');
 
-const TITLE = 'Hollow Chess puzzles: mate in 1, 2 and 3 on a board that moves';
-const DESC = total + ' free chess puzzles where the board itself can move. Mates in one, two and three with kings on islands, knights jumping holes, and key moves that are a square, not a piece. One new daily puzzle.';
+const TITLE = 'Hollow Chess puzzles: ' + total + ' mates in 1, 2 and 3';
+const DESC = total + ' chess puzzles on a board that moves. In most, the winning first move is a square, not a piece. Each has one proven answer. New daily puzzle.';
 
 const html = `<!DOCTYPE html>
 <html lang="en">
@@ -85,7 +87,7 @@ const html = `<!DOCTYPE html>
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'Article', headline: TITLE, description: DESC, url: 'https://hollowchess.com/puzzles.html',
-      datePublished: '2026-11-24', dateModified: '2026-11-24', image: 'https://hollowchess.com/icons/og-card.png',
+      datePublished: '2026-11-24', dateModified: '2026-12-26', image: 'https://hollowchess.com/icons/og-card.png',
       author: { '@type': 'Organization', name: 'Hollow Chess', url: 'https://hollowchess.com/' },
       publisher: { '@type': 'Organization', name: 'Hollow Chess', url: 'https://hollowchess.com/' } },
     { '@type': 'BreadcrumbList', itemListElement: [
@@ -96,9 +98,9 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
-<nav><a class="brand" href="/">Hollow Chess</a><a href="how-to-play.html">How to play</a><a href="strategy.html">Strategy</a><a href="puzzles.html">Puzzles</a><a href="/">Play</a></nav>
+${NAV}
 <h1>Hollow Chess puzzles</h1>
-<p class="lede">${total} chess puzzles on boards with squares missing. In most of them the winning move is not a piece move at all: you lift a square.</p>
+<p class="lede">${total} chess puzzles on boards with squares missing. In ${boardKey} of them the first winning move is not a piece move at all: you lift a square.</p>
 <a class="cta" href="/#daily">Solve today&rsquo;s puzzle</a>
 
 <h2>What makes them different</h2>
@@ -113,6 +115,7 @@ ${blocks}
 <li><strong>${m1} mates in one</strong>, <strong>${m2} mates in two</strong>${m3 ? ' and <strong>' + m3 + ' in three</strong>' : ''}, each checked by a solver so there is exactly one way to start.</li>
 <li><strong>${island} island and peninsula puzzles</strong>, where the king is cut off from the board and something has to get across.</li>
 <li><strong>A rating for every puzzle</strong> and one for you. Solve one cleanly and yours goes up, the way a rated game works.</li>
+<li><strong>Five to start with</strong>, no account needed. A free account opens the rest and keeps your rating.</li>
 <li><strong>A daily puzzle</strong>, the same for everyone, with a clock, a streak and a result you can share without spoiling it.</li>
 </ul>
 
@@ -121,11 +124,11 @@ ${pages.indexHtml()}
 <h2>The daily puzzle</h2>
 <p>One puzzle is chosen each day and changes at midnight UTC. Everyone gets the same position, so you can compare times with a friend. Solve it on consecutive days to build a streak; there are badges at 3, 7, 10, 30, 50 and 100 days.</p>
 <p><a class="cta" href="/#daily">Open today&rsquo;s puzzle</a></p>
-<p>The <a href="daily-chess-puzzle.html">daily puzzle page</a> shows today&rsquo;s position and the last week&rsquo;s.</p>
+<p>The <a href="/daily-chess-puzzle.html">daily chess puzzle page</a> shows today&rsquo;s position and the last week&rsquo;s.</p>
 
 <h2>Getting better at them</h2>
 <p>Most of the mates come from a handful of patterns: taking away the king&rsquo;s last escape square, filling a hole so a rook or queen suddenly gives check, and using a knight where sliding pieces cannot reach. The <a href="strategy.html">strategy guide</a> covers each of them.</p>
-<footer>Hollow Chess is a free chess variant that runs in your browser. <a href="/">Play it now</a> · <a href="how-to-play.html">How to play</a> · <a href="strategy.html">Strategy</a> · <a href="puzzles.html">Puzzles</a> · <a href="chess-variants.html">Chess variants compared</a> · <a href="notation.html">Notation</a> · <a href="privacy.html">Privacy</a></footer>
+${FOOTER}
 </div>
 </body>
 </html>

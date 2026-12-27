@@ -7,7 +7,7 @@ How to play page differ, the How to play page is the authority: https://hollowch
 
 Hollow Chess is a free chess variant where the board itself can move. It is chess with one extra rule: every third
 turn, you may move a square of the board instead of a piece. Everything else is the chess you already know. It is
-played in the browser at https://hollowchess.com, with no download and no account needed.
+played in the browser at https://hollowchess.com, with no download, and no account needed to start.
 
 In one sentence: the pieces play chess, the players reshape the board.
 
@@ -67,7 +67,7 @@ front of your pawn, the edge has moved and the pawn has further to go.
   the capture.
 - Castling works as in normal chess, with one extra condition: every square between king and rook must exist.
 - Stalemate, threefold repetition and the fifty-move rule all apply. Board moves do not reset the fifty-move count,
-  so a king that walls itself off on an island still ends the game in a draw.
+  so a king that hides behind holes still ends the game in a draw.
 
 ## How it differs from normal chess
 
@@ -95,11 +95,12 @@ More: https://hollowchess.com/strategy.html
 - Two players, one screen: offline, pass the device after each move.
 - Correspondence: send a link after each move, for players who are never online at the same time.
 - Sunday Arena: one hour of ranked games every Sunday. A win is 2 points, a draw 1; most points wins.
-- Puzzles: over 150 forced mates in one and two, each with one proven solution. Many are solved by moving a square,
+- Puzzles: 194 forced mates in one, two and three, each with one proven solution. Most are solved by moving a square,
   not a piece. A puzzle rating tracks your progress.
-- Daily puzzle: one new puzzle a day, the same for everyone, free without an account: https://hollowchess.com/daily
+- Daily puzzle: one new puzzle a day, the same for everyone, free without an account: https://hollowchess.com/daily-chess-puzzle.html
 
-An optional account (Google or email) keeps your rating, record and past games across devices.
+A free account (Google or email) keeps your rating, record and past games across devices. It also opens the puzzles after
+the first five, the earlier daily puzzles and game review.
 
 ## Hollow Chess Notation (HCN)
 
@@ -131,6 +132,7 @@ rank 9; one below rank 1 is on rank 0, then -1. Full specification: https://holl
 | Three-check | Giving check three times wins |
 | Duck Chess | A shared blocker is placed after every move |
 | Fog of War | You only see squares your pieces can reach |
+| Anywhere Chess | A piece may jump to an empty square anywhere instead of making its normal move |
 | Infinite Chess | The board has no edges |
 | Hollow Chess | The shape of the board: every third turn a square may be lifted and moved |
 
@@ -147,7 +149,8 @@ A free online chess variant where every third turn you may move an empty square 
 Holes block bishops, rooks and queens. You win by checkmate.
 
 **Is Hollow Chess free?**
-Yes. It is free in the browser, with no download and no account needed. An account is optional.
+Yes. It is free in the browser with no download. Games and today's daily puzzle need no account; a free account opens the
+puzzles after the first five, the earlier daily puzzles and game review.
 
 **Who goes first, and who gets the first board turn?**
 White moves first, as in chess. Black gets the first board turn, on Black's first move, which balances White's
@@ -168,11 +171,15 @@ As in chess, or, on a board turn, by lifting a square the attacking piece slides
 **When does a pawn promote?**
 When no square is left ahead of it in its file. If the board grows past the 8th rank, the pawn must go further.
 
+**Is this the chess where you can move anywhere?**
+It is the squares that move, not the pieces. On every third turn a player may put an empty square down anywhere that touches
+the rest of the board. The variant where pieces jump to any empty square is Anywhere Chess, a different game.
+
 **Can I play with a friend?**
 Yes: live online from one shared link, on one screen, or by correspondence links.
 
 **Is there a daily puzzle?**
-Yes, one new puzzle every day, the same for everyone: https://hollowchess.com/daily
+Yes, one new puzzle every day, the same for everyone: https://hollowchess.com/daily-chess-puzzle.html
 
 **Where can I play?**
 https://hollowchess.com

@@ -23,7 +23,28 @@
   let conn = null;               // active DataConnection
   let handlers = {};             // { onOpen, onPeer, onData, onClose, onError }
 
-  const available = () => typeof window.Peer === 'function';
+  // The PeerJS library is fetched the first time someone plays online, not on
+  // every visit: it cost a phone about 0.4 s of work at startup, and most
+  // visits never use it. The app build swaps this address for a local copy.
+  const PEER_LIB = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+  const LIB_MS = 12000;
+  let lib = null;                // the load in progress, shared by everyone who asks
+  const loaded = () => typeof window.Peer === 'function';
+  function load() {
+    if (loaded()) return Promise.resolve();
+    if (!lib) lib = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      const fail = () => { clearTimeout(timer); lib = null; s.remove(); reject(new Error('the online play library did not load')); };
+      const timer = setTimeout(fail, LIB_MS);
+      s.onload = () => { if (!loaded()) return fail(); clearTimeout(timer); resolve(); };
+      s.onerror = fail;
+      s.src = PEER_LIB;
+      document.head.appendChild(s);
+    });
+    return lib;
+  }
+  // could we play online: the library is here, or this browser is able to fetch and use it
+  const available = () => loaded() || (typeof RTCPeerConnection === 'function' && navigator.onLine !== false);
   const bucketOf = (elo) => Math.max(0, Math.floor(elo / BUCKET) * BUCKET);
   const slotId = (bucket, i) => 'wcxq-' + bucket + '-' + i;
   const roomId = (code) => 'wcxr-' + String(code).toLowerCase();
@@ -43,7 +64,7 @@
 
   // Build a Peer with a specific id. Resolves when open, rejects on failure.
   function newPeer(id) {
-    return new Promise((resolve, reject) => {
+    return load().then(() => new Promise((resolve, reject) => {
       let done = false;
       let p;
       try { p = id ? new window.Peer(id) : new window.Peer(); }
@@ -64,7 +85,7 @@
         try { p.destroy(); } catch (e) {}
         reject(err);
       });
-    });
+    }));
   }
 
   // A peer that is waiting to be found must stay registered with the broker.
@@ -254,5 +275,5 @@
     return m ? m[1].toLowerCase() : null;
   }
 
-  window.WCNET = { available, host, join, findHuman, send, connected, destroy, roomFromLocation, makeCode };
+  window.WCNET = { available, load, host, join, findHuman, send, connected, destroy, roomFromLocation, makeCode };
 })();
