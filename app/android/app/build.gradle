@@ -15,8 +15,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // versionCode follows the site version (?v=N in index.html) of the web code
         // inside, so every Play upload goes up and it is plain which build is which.
-        versionCode 131
-        versionName "1.0.131"
+        versionCode 132
+        versionName "1.0.132"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
