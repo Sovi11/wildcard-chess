@@ -18,15 +18,15 @@ fs.mkdirSync(SHOTS, { recursive: true });
   let n = 0;
   const shot = async (name) => { n++; await page.screenshot({ path: path.join(SHOTS, String(n).padStart(2, '0') + '-' + name + '.png') }); console.log('shot', name); };
 
-  // 1. the intro card, on its checkmate frame
+  // 1. the home screen as a new visitor sees it
   await page.goto(BASE + '/?store=' + Date.now());
-  await page.waitForFunction(() => { const t = document.getElementById('tutorial'); return t && t.classList.contains('show'); });
+  await page.waitForFunction(() => { const l = document.getElementById('lobby'); return l && l.classList.contains('newcomer') && document.getElementById('hnTry'); });
   await asApp();
-  await page.evaluate(() => { const s = document.querySelector('#tutArt svg'); s.pauseAnimations(); s.setCurrentTime(4.6); });
-  await shot('intro');
+  await page.waitForTimeout(900);
+  await shot('home');
 
   // 2. the starter puzzle with the square lifted, 3. solved
-  await page.evaluate(() => document.getElementById('tutTry').click());
+  await page.evaluate(() => document.getElementById('hnTry').click());
   await page.waitForFunction(() => typeof starterOn !== 'undefined' && starterOn && puzzleMode);
   await page.evaluate(() => { const a = WCPUZZLE.expected(); onSquare(a.from.c, a.from.r); window.scrollTo(0, 0); });
   await page.waitForTimeout(500);
