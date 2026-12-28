@@ -9,7 +9,10 @@ The arena screenshot uses made-up sample standings.
 
 **App name** (30 max)
 
-    Hollow Chess
+    Hollow Chess: Move the Board
+
+Not plain "Hollow Chess": an unrelated app, "Hollow Chess: Puzzles & Mate"
+(com.galactictoast.fast_chess), already uses it on Play.
 
 **Short description** (80 max)
 
