@@ -4553,16 +4553,33 @@ async function openDaily() {
   if (!rec.ms) {
     WCSTATS.track('daily_start', { day: no });
     dailyTick = setInterval(function () {
+      dailyClockTick();
       const el = document.getElementById('pzdClock'), r = dailyRead().days[dailyDay] || {};
       if (el && !r.ms) el.textContent = fmtDur(Date.now() - (r.start || Date.now()));
     }, 1000);
+    dailyClockTick();
   }
   paintPuzzle();
   dailyFetch(true);
 }
+// The daily clock counts only the time the puzzle is on screen. Each second the
+// puzzle is open and the tab is visible stamps `seen`; a gap since the last stamp
+// (tab in the background, phone locked, the puzzle closed and reopened later)
+// moves the start forward by the gap, so it is not counted.
+function dailyClockTick() {
+  if (!dailyOn || document.hidden) return;
+  const d = dailyRead(), r = d.days[dailyDay];
+  if (!r || r.ms || !r.start) return;
+  const now = Date.now();
+  if (r.seen && now - r.seen > 2500) r.start += now - r.seen - 1000;
+  r.seen = now;
+  dailyWrite(d);
+}
 function dailySolved(clean) {
   const d = dailyRead(), rec = d.days[dailyDay] || (d.days[dailyDay] = { start: Date.now() });
   if (rec.ms) return;                               // a replay; the first solve stands
+  dailyClockTick();
+  { const r2 = dailyRead().days[dailyDay]; if (r2 && r2.start) rec.start = r2.start; }
   rec.ms = Math.max(1000, Date.now() - rec.start); rec.clean = !!clean; rec.tries = (rec.miss | 0) + 1;
   Object.keys(d.days).forEach(function (k) { if (+k < dailyDay - 400) delete d.days[k]; });
   dailyWrite(d);
