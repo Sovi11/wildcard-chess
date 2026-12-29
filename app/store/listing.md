@@ -57,9 +57,9 @@ Not plain "Hollow Chess": an unrelated app, "Hollow Chess: Puzzles & Mate"
 | Data deletion URL | https://hollowchess.com/delete-account.html (also in the app: Profile → Delete account) |
 
 **Content rating questionnaire (IARC), category Game:** no violence, no sexual
-content, no profanity, no drugs, no gambling. Users can interact: yes, online
-games against other players (no free-text chat). Shares location: no. Digital
-purchases: no. Expected rating: Everyone / PEGI 3.
+content, no profanity, no drugs, no gambling. Users interact or exchange content
+by voice, text, images or audio: no (online games have no chat). Shares location:
+no. Digital purchases or cash rewards: no. Expected rating: Everyone / PEGI 3.
 
 ## Data safety
 
@@ -68,12 +68,17 @@ Users can request deletion: yes.
 
 | Data type | Collected | Why | Optional |
 |---|---|---|---|
-| Email address | Yes | Account management (sign-in) | Yes, only if you make an account |
-| User IDs | Yes | Account management, app functionality | Yes |
-| Name (public display handle) | Yes | App functionality (leaderboard) | Yes |
-| App interactions (games, puzzle solves, page events) | Yes | Analytics, app functionality | No |
-| Device or other IDs (a random id made by the app) | Yes | Analytics | No |
+| Name (public display handle) | Yes | App functionality, account management | Yes |
+| Email address | Yes | Account management, developer communications | Yes, only if you make an account |
+| User IDs | Yes | App functionality, account management | Yes |
+| Other info (date of birth, chess level, linked chess.com / Lichess usernames) | Yes | App functionality | Yes |
+| App interactions (games, puzzle solves, page events) | Yes | App functionality, analytics | No |
+| Other user-generated content (feedback text) | Yes | App functionality | Yes |
+| Device or other IDs (a random id made by the app, push address for reminders) | Yes | App functionality, analytics | No |
 | Location, contacts, photos, files, messages, financial, health | No | | |
+
+As filed in Play Console on 29 Dec 2026. Account creation: username and password
+(Google sign-in is hidden in the app).
 
 Check `privacy.html` still matches before submitting; the form must agree with it.
 
